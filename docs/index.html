@@ -1228,7 +1228,18 @@ async function registerToken(){
       serviceWorkerRegistration: swRegistration || undefined
     });
     if(token && uid){
-      await db.collection('users').doc(uid).collection('tokens').doc(token).set({
+      const tokensRef = db.collection('users').doc(uid).collection('tokens');
+      // A device can get reassigned a new FCM token any time the service
+      // worker updates (which happens whenever the app gets a new version).
+      // Without cleanup, old + new tokens both stay valid and both receive
+      // every push — duplicate notifications. Since this is a single-user
+      // app, treat "one device re-registering" as replacing its old token
+      // rather than piling up: clear out any others before saving the
+      // current one.
+      const existing = await tokensRef.get();
+      const stale = existing.docs.filter((d) => d.id !== token);
+      await Promise.all(stale.map((d) => d.ref.delete()));
+      await tokensRef.doc(token).set({
         createdAt: Date.now(),
         ua: navigator.userAgent
       });
@@ -1747,7 +1758,11 @@ function loadCheckinForm(dateStr){
 
 // ── SAVE CHECK-IN ────────────────────────────────────────────────────────
 function saveCheckin(finalize){
-  const dateStr = currentCheckinDate || todayStr();
+  // Read the date straight off the visible field rather than trusting the
+  // currentCheckinDate variable alone — the field is what the person is
+  // actually looking at, so it's the one source of truth that can't drift
+  // out of sync with what's on screen.
+  const dateStr = document.getElementById('ci-date').value || currentCheckinDate || todayStr();
   const existing = checkins[dateStr] || {};
   const isToday = dateStr === todayStr();
 
@@ -2418,7 +2433,12 @@ function showPage(id, tabEl){
   document.getElementById('page-'+id).classList.add('active');
   if(tabEl) tabEl.classList.add('active');
   if(id==='today') renderToday();
-  if(id==='checkin' && document.getElementById('ci-date').value === '') loadCheckinForm(todayStr());
+  // Always land on today's own check-in when arriving via the tab — previously
+  // this only reloaded if the date field was still blank, so if you'd backdated
+  // an earlier day and tapped away, coming back to Check-In silently left you
+  // stuck viewing that old date (and its single "always finalizes" save button)
+  // instead of today's in-progress entry.
+  if(id==='checkin') loadCheckinForm(todayStr());
   if(id==='weight'){ renderWeight(); renderMeasurements(); }
   if(id==='macros') renderMacros();
   if(id==='history') renderHistory();
