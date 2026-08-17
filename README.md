@@ -1,5 +1,15 @@
 # Coach: setup guide
 
+> The additive, disabled-by-default Phase 1 v2 data engine is documented in
+> [`docs/PHASE1_V2_ENGINE.md`](docs/PHASE1_V2_ENGINE.md). It does not change the
+> current UI, legacy writes, or legacy scoring.
+>
+> Phase 1.5 validation, emulator tests, materialization, and pilot instructions
+> are in [`docs/PHASE1_5_VALIDATION.md`](docs/PHASE1_5_VALIDATION.md).
+>
+> The flag-gated Phase 2A Focus read model and read-only UI are documented in
+> [`docs/PHASE2A_FOCUS.md`](docs/PHASE2A_FOCUS.md).
+
 ## What this is
 
 An installable app (PWA) built so anyone can use it — not tied to one person's stats. Includes:
