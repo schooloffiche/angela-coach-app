@@ -1,0 +1,6 @@
+'use strict';
+process.env.FIRESTORE_EMULATOR_HOST='127.0.0.1:8080';process.env.FIREBASE_AUTH_EMULATOR_HOST='127.0.0.1:9099';
+const admin=require('../functions/node_modules/firebase-admin');admin.initializeApp({projectId:'demo-angela-v2d'});const db=admin.firestore(),auth=admin.auth(),password='Pilot123!',source='progress-e2e';
+const users=['weekly-approve','weekly-keep','weekly-notnow','weekly-skip','weekly-a11y'];
+async function copyCollection(from,to,name){const snap=await from.collection(name).get();for(const d of snap.docs){await to.collection(name).doc(d.id).set(d.data());if(name==='sprints'){await copyCollection(d.ref,to.collection(name).doc(d.id),'habits');await copyCollection(d.ref,to.collection(name).doc(d.id),'changes');}if(name==='days')await copyCollection(d.ref,to.collection(name).doc(d.id),'revisions');}}
+(async()=>{const from=db.collection('users').doc(source);for(const uid of users){await auth.createUser({uid,email:`${uid}@angela.test`,password,emailVerified:true});const to=db.collection('users').doc(uid);for(const name of ['meta','sprints','opportunities','habitStats','days','routines'])await copyCollection(from,to,name);}console.log(JSON.stringify({ok:true,users}));process.exit(0);})().catch(e=>{console.error(e);process.exit(1);});

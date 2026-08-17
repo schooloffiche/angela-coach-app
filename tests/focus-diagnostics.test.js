@@ -1,0 +1,5 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const Diagnostics=require('../docs/js/v2/focus-diagnostics');
+test('diagnostics reject unknown or sensitive event types',()=>{assert.equal(Diagnostics.emit('habit_value',{value:80}),false);assert.equal(Diagnostics.emit('reflection',{note:'private'}),false);for(const name of Diagnostics.ALLOWED)assert.match(name,/^(materialization_|close_|reschedule_|correction_|listener_|offline_)/);});
+test('diagnostic payload is rebuilt from operational fields only',()=>{const prior=console.info,events=[];console.info=(label,event)=>events.push(event);try{assert.equal(Diagnostics.emit('offline_blocked_action',{errorCode:'offline',operationType:'CloseDay',localDate:'2026-08-16',habitName:'Alcohol',value:3,note:'private',reflection:'private',weight:150}),true);}finally{console.info=prior;}assert.deepEqual(Object.keys(events[0]).sort(),['clientVersion','errorCode','eventType','localDate','operationType','schemaVersion','timestamp'].sort());const text=JSON.stringify(events[0]);for(const secret of ['Alcohol','private','150'])assert.equal(text.includes(secret),false);});

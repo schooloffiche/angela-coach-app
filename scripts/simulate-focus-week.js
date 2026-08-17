@@ -1,0 +1,20 @@
+'use strict';
+const Materializer=require('../docs/js/v2/materializer');const Focus=require('../docs/js/v2/focus-view-model');const Routines=require('../docs/js/v2/routines');
+const sprint={startDate:'2026-01-05',endDate:'2026-02-03'};
+const memberships=[
+  {membershipId:'strength',habitId:'strength',habitNameSnapshot:'Strength Training',pillarSnapshot:'move',typeSnapshot:'frequency',active:true,anchor:true,effectiveFrom:'2026-01-05',rule:{targetCount:4,period:'week'},schedule:{mode:'flexible'}},
+  {membershipId:'water',habitId:'water',habitNameSnapshot:'Water',pillarSnapshot:'fuel',typeSnapshot:'target',active:true,anchor:false,effectiveFrom:'2026-01-05',rule:{targetValue:80,unit:'oz',comparison:'>='}},
+  {membershipId:'journal',habitId:'journal',habitNameSnapshot:'Journal',pillarSnapshot:'mind',typeSnapshot:'frequency',active:true,anchor:false,effectiveFrom:'2026-01-05',rule:{targetCount:3,period:'week'},schedule:{mode:'flexible'}},
+  {membershipId:'screens',habitId:'screens',habitNameSnapshot:'Screens Off',pillarSnapshot:'rest',typeSnapshot:'time',active:true,anchor:true,effectiveFrom:'2026-01-05',rule:{targetTime:'21:00',comparison:'<=',toleranceMinutes:10},schedule:{windowStart:'20:00',targetTime:'21:00',windowEnd:'22:00'}}
+];
+const definitions=Object.fromEntries(memberships.map((m)=>[m.habitId,{habitId:m.habitId,name:m.habitNameSnapshot,pillar:m.pillarSnapshot,type:m.typeSnapshot}]));
+const history={monday:[],thursday:[{opportunityId:'strength-d1',membershipId:'strength',habitId:'strength',localDate:'2026-01-05',status:'done'}],saturday:[{opportunityId:'strength-d1',membershipId:'strength',habitId:'strength',localDate:'2026-01-05',status:'done'},{opportunityId:'strength-d2',membershipId:'strength',habitId:'strength',localDate:'2026-01-07',status:'done'}],sunday:[{opportunityId:'strength-d1',membershipId:'strength',habitId:'strength',localDate:'2026-01-05',status:'done'},{opportunityId:'strength-d2',membershipId:'strength',habitId:'strength',localDate:'2026-01-07',status:'done'}]};
+function scenario(label,today,localTime,existing,routines,userState){
+  const plan=Materializer.materialize({today,now:1,sprintId:'s1',sprint,memberships,definitions,routines:routines||[],userState:userState||null,existingOpportunities:existing||[],homeTimezone:'America/Chicago',currentTimezone:'America/Chicago'});
+  const model=Focus.buildFocus({source:'v2',clock:{localDate:today,localTime},effectiveTimezone:'America/Chicago',sprint:Object.assign({id:'s1'},sprint),memberships,definitions:Object.values(definitions),opportunities:[...(existing||[]),...plan.opportunities],weeklySignals:plan.signals});
+  const strength=plan.signals.find((s)=>s.membershipId==='strength');return {label,today,time:localTime,warning:strength&&strength.warningState,remaining:strength&&strength.remainingRequired,viable:strength&&strength.remainingViableDays,nextUp:model.nextUp&&model.nextUp.habitName,nextReason:model.nextUp&&model.nextUp.priorityReason,state:model.state,plan,model};
+}
+function simulate(){return [scenario('Monday','2026-01-05','09:00',history.monday),scenario('Thursday','2026-01-08','09:00',history.thursday),scenario('Saturday','2026-01-10','09:00',history.saturday),scenario('Sunday','2026-01-11','09:00',history.sunday),scenario('Sunday evening','2026-01-11','21:30',history.sunday)];}
+function temporaryRoutineScenario(){const routine=Routines.createRoutine({routineId:'trip',name:'Trip',type:'temporary',status:'active',startDate:'2026-01-07',endDate:'2026-01-07',timezoneMode:'fixed',timezone:'Europe/Paris',habitOverrides:{screens:{schedule:{windowStart:'22:30',targetTime:'23:30',windowEnd:'00:30'},rule:{targetTime:'23:30',comparison:'<=',toleranceMinutes:10}}}},1);return scenario('Temporary routine','2026-01-07','09:00',[],[routine]);}
+if(require.main===module){console.table(simulate().map(({label,today,time,warning,remaining,viable,nextUp,nextReason,state})=>({label,today,time,warning,remaining,viable,nextUp,nextReason,state})));}
+module.exports={sprint,memberships,definitions,history,scenario,simulate,temporaryRoutineScenario};

@@ -33,6 +33,7 @@
   --gray: #93899a;
   --dark-gray: #453f4a;
   --card-text: #1E2A3A;
+  --focus-muted: #6F6675;
   --coral-lt: #FAEBEF;
   --coral-mid: #E38FA6;
   --coral: #D8577F;
@@ -67,6 +68,7 @@ body.theme-dark {
   --gray: #8FA79F;
   --dark-gray: #D8E6E1;
   --card-text: #EAF3EF;
+  --focus-muted: #A8BCB5;
   --coral-lt: rgba(47,160,137,0.18);
   --coral-mid: #5FC2AC;
   --coral: #2FA089;
@@ -358,6 +360,81 @@ textarea { resize: none; height: 70px; }
 /* Inputs/selects — deliberate focus glow instead of a plain border-color swap */
 input[type=number], input[type=text], input[type=email], input[type=password], input[type=date], textarea, select { border-radius: 10px; transition: border-color 0.15s, box-shadow 0.15s; }
 input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 22%, transparent); }
+
+/* Focus is an additive, flag-gated read-only page. It reuses the existing
+   palette and card language without changing legacy Today. */
+.focus-header { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.focus-header h1 { font-family:var(--font-head); font-size:24px; color:var(--dark); margin:0; }
+.focus-kicker,.focus-eyebrow { color:var(--coral-dark); font:800 11px/1.3 var(--font-head); letter-spacing:.09em; text-transform:uppercase; }
+.focus-source { font-size:10px; font-weight:700; color:var(--focus-muted); border:1px solid var(--border); border-radius:999px; padding:4px 8px; }
+.focus-coach { margin:0 0 12px; color:var(--card-text); line-height:1.5; }
+.focus-progress { display:flex; justify-content:space-between; gap:8px; font:700 11px var(--font-head); color:var(--focus-muted); margin-bottom:12px; }
+.focus-next { background:linear-gradient(150deg,var(--dark),color-mix(in srgb,var(--dark) 88%,var(--coral))); color:#fff; border-radius:18px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow); }
+.focus-next h2 { color:#fff; font:800 22px/1.15 var(--font-head); margin:5px 0 8px; }
+.focus-next p { color:rgba(255,255,255,.8); margin:8px 0 0; font-size:12px; }
+.focus-next .focus-eyebrow { color:#ffd080; }.focus-next-empty { background:linear-gradient(150deg,var(--teal),color-mix(in srgb,var(--teal) 82%,black)); }
+.focus-next-meta { display:flex; align-items:center; gap:7px; font-size:12px; }.focus-anchor { display:inline-block; padding:2px 7px; border-radius:999px; background:var(--amber-lt); color:#704d00; font:800 9px var(--font-head); text-transform:uppercase; letter-spacing:.04em; }
+.focus-preview-note { margin-top:10px; border-top:1px solid rgba(255,255,255,.22); padding-top:9px; font-size:10px; color:rgba(255,255,255,.75); }
+.focus-section-title { font:800 13px var(--font-head); color:var(--card-text); margin:14px 0 8px; }
+.focus-list { list-style:none; margin:0; padding:0; border-radius:14px; overflow:hidden; border:1px solid var(--border); background:var(--white); }
+.focus-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 12px; border-bottom:1px solid var(--border); }.focus-row:last-child { border-bottom:0; }
+.focus-row-title { font:700 12px var(--font-head); color:var(--card-text); }.focus-row-meta,.focus-status,.focus-muted,.focus-readonly-note { font-size:10px; color:var(--focus-muted); }.focus-status { white-space:nowrap; }
+.focus-alert { border-left:4px solid var(--amber); background:var(--amber-lt); color:#5c460e; border-radius:10px; padding:10px 11px; margin-bottom:8px; font-size:11px; line-height:1.4; }
+.focus-completed { margin-top:14px; }.focus-completed summary { cursor:pointer; font:700 12px var(--font-head); color:var(--gray); padding:8px 0; }.focus-completed .focus-list { opacity:.82; }
+.focus-placeholder { display:flex; flex-direction:column; gap:3px; padding:12px; margin-top:14px; border:1px dashed var(--border); border-radius:12px; color:var(--card-text); font-size:11px; }.focus-placeholder span { color:var(--gray); font-size:10px; }
+.focus-help { width:100%; margin-top:14px; border:1px solid var(--border); border-radius:12px; padding:11px; background:var(--white); color:var(--gray); font:700 11px var(--font-head); display:flex; justify-content:space-between; }.focus-help:disabled { opacity:.7; cursor:not-allowed; }
+.focus-readonly-note { text-align:center; margin:10px 0; }.focus-empty { padding:28px 12px; text-align:center; color:var(--gray); }
+.focus-actions { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.focus-actions button,.focus-closeout button { border:1px solid var(--border); border-radius:9px; background:var(--white); color:var(--card-text); padding:7px 10px; font:700 10px var(--font-head); cursor:pointer; }
+.focus-actions button.primary,.focus-closeout button.primary { background:var(--coral); border-color:var(--coral); color:#fff; }
+.focus-actions button:focus-visible,.focus-closeout button:focus-visible,.focus-actions summary:focus-visible { outline:3px solid var(--teal); outline-offset:2px; }
+.focus-actions button:disabled,.focus-closeout button:disabled { opacity:.68; cursor:not-allowed; }
+.focus-actions details { position:relative; }.focus-actions summary { cursor:pointer; font:700 10px var(--font-head); color:var(--gray); padding:7px; }
+.focus-actions details[open] { display:flex; gap:5px; flex-wrap:wrap; }.focus-preview-label { font-size:10px; color:var(--gray); }
+.focus-resolution { margin-top:14px; }.focus-closeout,.focus-closed { margin-top:16px; padding:14px; border:1px solid var(--border); border-radius:14px; background:var(--white); display:grid; gap:9px; }
+.focus-closeout label { display:grid; gap:4px; font:700 10px var(--font-head); color:var(--gray); }.focus-closeout textarea,.focus-closeout select { width:100%; }
+.focus-closed strong { font:800 25px var(--font-head); color:var(--teal-dark); }.focus-closed span { color:var(--gray); font-size:11px; }.focus-error { color:var(--danger); }
+.focus-sheet { width:min(92vw,440px); max-height:85vh; border:0; border-radius:18px; padding:0; background:var(--white); color:var(--card-text); box-shadow:0 20px 60px rgba(0,0,0,.3); }
+.focus-sheet::backdrop { background:rgba(15,25,35,.62); }.focus-sheet form { display:grid; gap:14px; padding:18px; }.focus-sheet header h2 { margin:0; font:800 20px var(--font-head); }.focus-sheet header p { margin:5px 0 0; color:var(--gray); font-size:11px; line-height:1.5; }
+.focus-sheet-body { display:grid; gap:9px; overflow:auto; }.focus-sheet label,.focus-sheet legend { font:700 11px var(--font-head); }.focus-sheet input,.focus-sheet select,.focus-sheet textarea { width:100%; min-height:44px; }.focus-sheet fieldset { display:grid; gap:8px; border:1px solid var(--border); border-radius:12px; }.focus-sheet .focus-slot { display:flex; align-items:center; gap:8px; min-height:44px; }.focus-sheet .focus-slot input { width:auto; min-height:auto; }.focus-sheet footer { display:flex; justify-content:flex-end; gap:8px; }.focus-sheet button { min-height:44px; border:1px solid var(--border); border-radius:10px; padding:0 14px; background:var(--white); font-weight:700; }.focus-sheet button.primary { color:#fff; background:var(--coral); border-color:var(--coral); }.focus-sheet button:focus-visible,.focus-sheet input:focus-visible,.focus-sheet select:focus-visible,.focus-sheet textarea:focus-visible { outline:3px solid var(--teal); outline-offset:2px; }.focus-field-error { min-height:1em; margin:0; color:var(--red); font-size:11px; }
+.theme-dark .focus-header h1,.theme-dark .focus-section-title,.theme-dark .focus-row-title,.theme-dark .focus-placeholder { color:var(--card-text); }
+.theme-dark .focus-anchor { color:#FFE4A3; background:rgba(224,168,61,.22); border:1px solid rgba(255,228,163,.45); }
+
+/* V2 Progress — interpretation-first, exact test flag only */
+#page-progress { max-width:760px; margin:0 auto; color:var(--dark); }
+.progress-header { padding:18px; border-radius:18px; background:linear-gradient(135deg,#fff8f5,#f7f2fb); border:1px solid var(--border); margin-bottom:20px; }
+.progress-kicker { color:var(--coral); font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+.progress-header h1 { font:700 26px/1.15 var(--font-head); margin:5px 0 6px; }
+.progress-header>p,.progress-header>span { color:var(--focus-muted); font-size:12px; }
+.progress-headline { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0 8px; }
+.progress-headline>div { background:rgba(255,255,255,.82); padding:13px; border-radius:14px; border:1px solid var(--border); }
+.progress-headline strong { display:block; font:800 27px/1 var(--font-head); }
+.progress-headline span,.progress-habit small { display:block; margin-top:4px; color:var(--focus-muted); font-size:11px; }
+#page-progress section { margin:22px 0; }
+#page-progress h2 { font:700 17px var(--font-head); margin-bottom:10px; }
+.progress-patterns { display:grid; gap:10px; }
+.progress-patterns article { padding:14px; border-left:4px solid var(--coral); background:var(--card); border-radius:4px 13px 13px 4px; box-shadow:var(--shadow); }
+.progress-patterns h3 { font-size:14px; line-height:1.4; margin:0; }
+.progress-patterns p,.progress-quality { color:var(--focus-muted); font-size:11px; margin:5px 0 0; }
+.progress-habits { display:grid; gap:9px; }.progress-habit { background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+.progress-habit summary { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px; cursor:pointer; min-height:54px; }
+.progress-habit summary:focus-visible,.progress-all-history summary:focus-visible { outline:3px solid var(--coral); outline-offset:-3px; }
+.progress-habit-metric { text-align:right; font-weight:800; white-space:nowrap; }.progress-anchor { font-size:9px; font-weight:800; color:#755018; background:#fff0c9; border:1px solid #dfbd72; padding:2px 5px; border-radius:9px; }
+.progress-habit-detail { padding:0 14px 14px; border-top:1px solid var(--border); }.progress-health { line-height:1.5; }.progress-recovery { padding:9px; background:#e9f6ef; color:#245d3d; border-radius:9px; font-size:12px; font-weight:700; }
+.progress-habit-detail dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }.progress-habit-detail dl div { padding:8px; background:var(--bg); border-radius:8px; }.progress-habit-detail dt { color:var(--focus-muted); font-size:10px; }.progress-habit-detail dd { margin:2px 0 0; font-weight:700; }
+.progress-history-list { list-style:none; padding:0; margin:8px 0; }.progress-history-list li { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:7px 0; border-bottom:1px solid var(--border); font-size:11px; }.progress-corrected { color:#744d85; font-size:9px; text-transform:uppercase; }
+.progress-sprint { padding:15px; background:var(--card); border:1px solid var(--border); border-radius:15px; }.progress-sprint>div { display:flex; gap:12px; font-weight:700; }.progress-sprint ul { display:flex; flex-wrap:wrap; gap:6px; list-style:none; padding:0; }.progress-sprint li { background:var(--bg); padding:5px 8px; border-radius:8px; font-size:11px; }
+.progress-pillars { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; list-style:none; padding:0; }.progress-pillars li { display:flex; justify-content:space-between; padding:10px; background:var(--card); border:1px solid var(--border); border-radius:10px; font-size:11px; text-transform:capitalize; }
+.progress-all-history { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px; margin:7px 0; }.progress-empty { color:var(--focus-muted); padding:16px; text-align:center; }
+.theme-dark #page-progress { color:var(--card-text); }.theme-dark .progress-header { background:linear-gradient(135deg,#332d38,#293632); }.theme-dark .progress-headline>div,.theme-dark .progress-patterns article,.theme-dark .progress-habit,.theme-dark .progress-sprint,.theme-dark .progress-pillars li,.theme-dark .progress-all-history { background:var(--card); }.theme-dark .progress-recovery { background:#203f32; color:#b9efd1; }.theme-dark .progress-anchor { color:#ffe4a3; background:#4c4028; border-color:#8f7745; }
+#weeklyMeetingEntry { margin:20px 0; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--card); }
+#weeklyMeetingEntry button,#page-weekly-coach button { min-height:44px; margin-top:10px; }
+#page-weekly-coach { max-width:680px; margin:0 auto; color:var(--dark); }
+#page-weekly-coach header,#page-weekly-coach section { padding:20px; margin-bottom:14px; border-radius:16px; background:var(--card); border:1px solid var(--border); }
+.meeting-kicker,.meeting-step { color:var(--sage-dark); font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+.meeting-opening { font-size:18px; line-height:1.5; }.meeting-metrics { display:flex; gap:12px; }.meeting-metrics div { flex:1; padding:12px; background:var(--soft-gray); border-radius:12px; }.meeting-metrics dt { font-size:12px; }.meeting-metrics dd { margin:3px 0 0; font-size:24px; font-weight:800; }
+#weeklyContextForm { display:grid; gap:10px; }#weeklyContextForm select,#weeklyContextForm textarea { width:100%; }.meeting-privacy { color:var(--gray); font-size:12px; }.meeting-change { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }.meeting-change div { padding:14px; background:var(--soft-gray); border-radius:12px; }.meeting-change span,.meeting-change strong { display:block; }.text-button { background:transparent!important; color:#5b5260!important; box-shadow:none!important; text-decoration:underline; }
+.theme-dark #page-weekly-coach { color:var(--card-text); }.theme-dark #page-weekly-coach header,.theme-dark #page-weekly-coach section,.theme-dark #weeklyMeetingEntry { background:var(--card); }.theme-dark .meeting-metrics div,.theme-dark .meeting-change div { background:#2e3034; }
 </style>
 </head>
 <body>
@@ -417,6 +494,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
     <button class="nav-tab active" onclick="showPage('today',this)">Today</button>
     <button class="nav-tab" onclick="showPage('checkin',this)">Check-In</button>
     <button class="nav-tab" onclick="showPage('weight',this)">Weight</button>
+    <button class="nav-tab" id="focusNavTab" onclick="showPage('focus',this)" hidden>Focus</button>
+    <button class="nav-tab" id="progressNavTab" onclick="showPage('progress',this)" hidden>Progress</button>
   </div>
 </div>
 <div class="nav-menu-backdrop" id="navMenuBackdrop" onclick="closeNavMenu()"></div>
@@ -511,6 +590,25 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
   </div>
 
 </div>
+
+<!-- FOCUS PAGE — read-only and reachable only for explicit v2 test users -->
+<main class="page" id="page-focus" aria-label="Focus daily plan">
+  <h1 class="sr-only">Focus</h1>
+  <div id="focusActionStatus" class="sr-only" role="status" aria-live="polite"></div>
+  <div id="focusContent"><div class="focus-empty" role="status">Loading Focus…</div></div>
+</main>
+
+<!-- V2 PROGRESS PAGE — exact test flag only -->
+<main class="page" id="page-progress" aria-label="Progress interpretation">
+  <div id="progressStatus" class="sr-only" role="status" aria-live="polite"></div>
+  <div id="progressContent"><div class="progress-empty" role="status">Loading Progress…</div></div>
+  <aside id="weeklyMeetingEntry" hidden aria-labelledby="weeklyMeetingTitle"><h2 id="weeklyMeetingTitle">Weekly Coach Meeting</h2><span>A completed-week meeting is ready.</span><button type="button" onclick="weeklyCoachController.open()">Start meeting</button></aside>
+</main>
+
+<main class="page" id="page-weekly-coach" aria-label="Weekly Coach Meeting">
+  <div id="weeklyCoachStatus" class="sr-only" role="status" aria-live="polite"></div>
+  <div id="weeklyCoachContent"><div role="status">Loading weekly meeting…</div></div>
+</main>
 
 <!-- CHECK-IN PAGE -->
 <div class="page" id="page-checkin">
@@ -927,9 +1025,32 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-functions-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js"></script>
 <script src="./firebase-config.js"></script>
 <script src="./js/legacy-core.js"></script>
+<script src="./js/v2/shared-engine.js"></script>
+<script src="./js/v2/progress.js"></script>
+<script src="./js/v2/weekly-coach.js"></script>
+<script src="./js/v2/habit-rules.js"></script>
+<script src="./js/v2/opportunities.js"></script>
+<script src="./js/v2/consistency.js"></script>
+<script src="./js/v2/day-summary.js"></script>
+<script src="./js/v2/routines.js"></script>
+<script src="./js/v2/materializer.js"></script>
+<script src="./js/v2/legacy-adapter.js"></script>
+<script src="./js/v2/focus-view-model.js"></script>
+<script src="./js/v2/focus-live-store.js"></script>
+<script src="./js/v2/reschedule-slots.js"></script>
+<script src="./js/v2/focus-diagnostics.js"></script>
+<script src="./js/v2/focus-backend.js"></script>
+<script src="./js/v2/focus-sheets.js"></script>
+<script src="./js/v2/focus-actions.js"></script>
+<script src="./js/v2/focus-ui.js"></script>
+<script src="./js/v2/progress-cache.js"></script>
+<script src="./js/v2/progress-repository.js"></script>
+<script src="./js/v2/progress-ui.js"></script>
+<script src="./js/v2/weekly-coach-ui.js"></script>
 <script>
 // ── ICON SYSTEM ──────────────────────────────────────────────────────────────
 // Small stroke-based SVG glyphs used in place of raw emoji throughout the app.
@@ -968,13 +1089,22 @@ function svgIcon(key, size) {
 }
 
 // ── FIREBASE INIT ───────────────────────────────────────────────────────────
-firebase.initializeApp(firebaseConfig);
+const emulatorMode = new URLSearchParams(location.search).get('emulator') === '1';
+if (emulatorMode && !['localhost','127.0.0.1'].includes(location.hostname)) throw new Error('Emulator mode is restricted to loopback hosts.');
+firebase.initializeApp(emulatorMode ? {apiKey:'demo-key',authDomain:'localhost',projectId:'demo-angela-v2d',appId:'demo-app'} : firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
+const cloudFunctions = firebase.app().functions('us-central1');
+if (emulatorMode) {
+  auth.useEmulator('http://127.0.0.1:9099', {disableWarnings:true});
+  db.useEmulator('127.0.0.1', 8080);
+  cloudFunctions.useEmulator('127.0.0.1', 5001);
+  const badge=document.createElement('div');badge.id='emulator-mode-badge';badge.textContent='LOCAL EMULATOR — TEST DATA';badge.setAttribute('role','status');badge.style.cssText='position:fixed;z-index:99999;right:8px;bottom:8px;background:#4b2354;color:white;padding:6px 9px;border-radius:6px;font:700 10px sans-serif';document.body.appendChild(badge);
+}
 let messaging = null;
-try { messaging = firebase.messaging.isSupported() ? firebase.messaging() : null; } catch (e) { messaging = null; }
+try { messaging = !emulatorMode && firebase.messaging.isSupported() ? firebase.messaging() : null; } catch (e) { messaging = null; }
 
-db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+if (!emulatorMode) db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 
 let swRegistration = null;
 if ('serviceWorker' in navigator) {
@@ -998,6 +1128,9 @@ let checkinsLoaded = false;
 let scoreBreakdownExpanded = false;
 let timezoneRefreshTimer = null;
 let timezoneRefreshInFlight = false;
+let focusController = null;
+let progressController = null;
+let weeklyCoachController = null;
 
 function defaultSettings(){
   return {
@@ -1024,6 +1157,28 @@ function defaultSettings(){
     notifSchedule: []
   };
 }
+
+focusController = CoachFocusUI.create({
+  db,
+  functions: cloudFunctions,
+  getLegacyInput: () => ({ settings, checkins }),
+  showLegacyToday: () => showPage('today', document.querySelectorAll('.nav-tab')[0])
+});
+progressController = CoachProgressUI.create({
+  db,
+  localDate: () => {
+    const requested = new URLSearchParams(location.search).get('progressDate');
+    return emulatorMode && /^\d{4}-\d{2}-\d{2}$/.test(requested||'') ? requested : todayStr();
+  },
+  showLegacy: () => showPage('today', document.querySelectorAll('.nav-tab')[0]),
+  onModel: (model, derived) => weeklyCoachController && weeklyCoachController.setEvidence(model, derived)
+});
+weeklyCoachController = CoachWeeklyCoachUI.create({
+  db,
+  functions: cloudFunctions,
+  showMeeting: () => showPage('weekly-coach'),
+  showProgress: () => showPage('progress', document.getElementById('progressNavTab'))
+});
 
 // Merges settings.activeGoals over sane defaults so older accounts (created
 // before goals became per-sprint configurable) behave exactly as before —
@@ -1131,6 +1286,9 @@ function cleanupSubscriptions(){
   settingsLoaded = false; checkinsLoaded = false;
   notifScheduleInitialized = false;
   stopTimezoneRefreshLifecycle();
+  if(focusController) focusController.stop();
+  if(progressController) progressController.stop();
+  if(weeklyCoachController) weeklyCoachController.stop();
 }
 
 auth.onAuthStateChanged((user) => {
@@ -1141,6 +1299,9 @@ auth.onAuthStateChanged((user) => {
     authErr('');
     currentCheckinDate = todayStr();
     subscribeData();
+    if(focusController) focusController.start(user.uid);
+    if(progressController) progressController.start(user.uid);
+    if(weeklyCoachController) weeklyCoachController.start(user.uid);
     initNotifications();
     startTimezoneRefreshLifecycle();
   } else {
@@ -1515,6 +1676,7 @@ function renderAll(){
   const macroPage = document.getElementById('page-macros');
   if(macroPage && macroPage.classList.contains('active')) renderMacros();
   renderGoals();
+  if(focusController) focusController.refreshLegacy();
   const gwInput = document.getElementById('goal-weight-input');
   if(gwInput && document.activeElement !== gwInput) gwInput.value = settings.goalWeight;
 }
@@ -2405,6 +2567,8 @@ function showPage(id, tabEl){
   document.getElementById('page-'+id).classList.add('active');
   if(tabEl) tabEl.classList.add('active');
   if(id==='today') renderToday();
+  if(id==='focus' && focusController) focusController.refresh().catch((e)=>console.error('Focus refresh failed', e));
+  if(id==='progress' && progressController) progressController.refresh();
   // Always land on today's own check-in when arriving via the tab — previously
   // this only reloaded if the date field was still blank, so if you'd backdated
   // an earlier day and tapped away, coming back to Check-In silently left you

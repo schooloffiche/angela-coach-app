@@ -19,10 +19,12 @@
  */
 
 const { onSchedule } = require('firebase-functions/v2/scheduler');
+const { onCall } = require('firebase-functions/v2/https');
 const { setGlobalOptions } = require('firebase-functions/v2');
 const logger = require('firebase-functions/logger');
 const admin = require('firebase-admin');
 const { normalizeSchedule, tokenRecordsFromSnapshotDocs, dataPayload } = require('./notification-helpers');
+const v2Backend = require('./v2-backend');
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -32,6 +34,34 @@ const db = admin.firestore();
 const DEFAULT_TIMEZONE = 'America/New_York';
 
 setGlobalOptions({ region: 'us-central1', maxInstances: 3 });
+
+function callableAuth(request) {
+  return request.auth && request.auth.uid ? request.auth.uid : null;
+}
+
+exports.v2MaterializeHorizon = onCall(async (request) => {
+  const uid = callableAuth(request);
+  if (!uid) return { ok: false, code: 'authentication_required' };
+  return v2Backend.materialize(db, uid, request.data && request.data.localDate, new Date().toISOString());
+});
+
+exports.v2CloseDay = onCall(async (request) => {
+  const uid = callableAuth(request);
+  if (!uid) return { ok: false, code: 'authentication_required' };
+  return v2Backend.closeDay(db, uid, request.data || {}, new Date().toISOString());
+});
+
+exports.v2CorrectDay = onCall(async (request) => {
+  const uid = callableAuth(request);
+  if (!uid) return { ok: false, code: 'authentication_required' };
+  return v2Backend.correctDay(db, uid, request.data || {}, new Date().toISOString());
+});
+
+exports.v2ApplyMeetingRecommendation = onCall(async (request) => {
+  const uid = callableAuth(request);
+  if (!uid) return { ok: false, code: 'authentication_required' };
+  return v2Backend.applyMeetingRecommendation(db, uid, request.data || {}, new Date().toISOString());
+});
 
 // ── HELPERS ──────────────────────────────────────────────────────────────
 function todayStrInTZ(tz) {

@@ -3,13 +3,35 @@
    and (2) Firebase Cloud Messaging background push notifications.
    Keeping both in ONE file avoids the two-service-workers-fighting-over-one-scope problem. */
 
-const CACHE_NAME = 'coach-angela-v17';
+const CACHE_NAME = 'coach-angela-v23';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
   './firebase-config.js',
   './js/legacy-core.js',
+  './js/v2/shared-engine.js',
+  './js/v2/progress.js',
+  './js/v2/weekly-coach.js',
+  './js/v2/habit-rules.js',
+  './js/v2/opportunities.js',
+  './js/v2/consistency.js',
+  './js/v2/day-summary.js',
+  './js/v2/routines.js',
+  './js/v2/materializer.js',
+  './js/v2/legacy-adapter.js',
+  './js/v2/focus-view-model.js',
+  './js/v2/focus-live-store.js',
+  './js/v2/reschedule-slots.js',
+  './js/v2/focus-diagnostics.js',
+  './js/v2/focus-backend.js',
+  './js/v2/focus-sheets.js',
+  './js/v2/focus-actions.js',
+  './js/v2/focus-ui.js',
+  './js/v2/progress-cache.js',
+  './js/v2/progress-repository.js',
+  './js/v2/progress-ui.js',
+  './js/v2/weekly-coach-ui.js',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];

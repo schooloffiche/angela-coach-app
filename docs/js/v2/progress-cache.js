@@ -1,0 +1,8 @@
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.CoachV2ProgressCache=api;})(typeof self!=='undefined'?self:this,function(){
+'use strict';
+const VERSION='v2-progress-cache-1',MAX_TRANSITIONS=12,MAX_WEEKLY_SIGNALS=12;
+function clone(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v));}
+function rebuildHabitStats(habit,previous,weeklySignals,updatedAt){previous=previous||{};const transitions=clone(previous.recentTransitions||[]),from=previous.currentState||habit.previousHealthState||null,to=habit.healthState;if(from&&to&&from!==to)transitions.push({from,to,effectiveDate:habit.healthStateSince||updatedAt,calculationVersion:VERSION});const signals=(weeklySignals||previous.weeklySignals||[]).slice(-MAX_WEEKLY_SIGNALS);return {schemaVersion:2,habitId:habit.habitId,currentState:to,stateSince:habit.healthStateSince||previous.stateSince||updatedAt,previousState:from&&from!==to?from:previous.previousState||null,recentTransitions:transitions.slice(-MAX_TRANSITIONS),weeklySignals:clone(signals),last7Consistency:habit.currentWeek.consistency,last28Consistency:habit.last28.consistency,previous28Consistency:habit.previous28.consistency,recoveryTrend:habit.recoveryState,sampleSize:habit.sampleSize,lastCompletedAt:habit.lastCompletedAt,lastMissedAt:habit.lastMissedAt,calculationVersion:VERSION,updatedAt};}
+function rebuildAll(model,existing,signals,updatedAt){const prior=existing||{},byHabit=signals||{};return (model.habits||[]).map(h=>rebuildHabitStats(h,prior[h.habitId],byHabit[h.habitId],updatedAt||model.localDate));}
+return {VERSION,MAX_TRANSITIONS,MAX_WEEKLY_SIGNALS,rebuildHabitStats,rebuildAll};
+});
