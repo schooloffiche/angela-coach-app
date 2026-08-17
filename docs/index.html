@@ -929,6 +929,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js"></script>
 <script src="./firebase-config.js"></script>
+<script src="./js/legacy-core.js"></script>
 <script>
 // ── ICON SYSTEM ──────────────────────────────────────────────────────────────
 // Small stroke-based SVG glyphs used in place of raw emoji throughout the app.
@@ -995,6 +996,8 @@ let currentCravingType = 'alcohol';
 let settingsLoaded = false;
 let checkinsLoaded = false;
 let scoreBreakdownExpanded = false;
+let timezoneRefreshTimer = null;
+let timezoneRefreshInFlight = false;
 
 function defaultSettings(){
   return {
@@ -1035,13 +1038,34 @@ function activeGoals(){
 // Reads the phone's current IANA timezone and syncs it to Firestore if it's
 // changed — this is what makes notification times "just follow you" when
 // traveling, with no manual switch to remember.
-function syncTimezone(){
+async function syncTimezone(){
+  if(timezoneRefreshInFlight || !uid || !settingsLoaded) return;
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if(tz && uid && settings.notifTimezone !== tz){
-      db.collection('users').doc(uid).collection('meta').doc('settings').set({ notifTimezone: tz }, { merge: true }).catch(() => {});
+      timezoneRefreshInFlight = true;
+      await db.collection('users').doc(uid).collection('meta').doc('settings').set({
+        notifTimezone: tz,
+        notifTimezoneUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        notifTimezoneSource: 'device'
+      }, { merge: true });
     }
-  } catch(e) { /* Intl not available — notifications fall back to server default tz */ }
+  } catch(e) {
+    console.warn('Timezone sync failed; it will retry on the next app resume.', e);
+  } finally {
+    timezoneRefreshInFlight = false;
+  }
+}
+
+function startTimezoneRefreshLifecycle(){
+  stopTimezoneRefreshLifecycle();
+  timezoneRefreshTimer = setInterval(() => { if(uid && settingsLoaded && !document.hidden) syncTimezone(); }, 60 * 60 * 1000);
+  if(settingsLoaded) syncTimezone();
+}
+
+function stopTimezoneRefreshLifecycle(){
+  if(timezoneRefreshTimer) clearInterval(timezoneRefreshTimer);
+  timezoneRefreshTimer = null;
 }
 
 const MINDFUL_PRESETS = {
@@ -1056,12 +1080,8 @@ function mindfulOptions(){
   return opts;
 }
 
-function todayStr(d){
-  d = d || new Date();
-  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
-  return `${y}-${m}-${day}`;
-}
-function parseDateStr(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+function todayStr(d){ return CoachLegacyCore.todayStr(d); }
+function parseDateStr(s){ return CoachLegacyCore.parseDateStr(s); }
 function firstName(){ return settings.firstName || 'there'; }
 function foodAppName(){ return (settings.foodApp === 'other' ? settings.foodAppOther : settings.foodApp) || 'MyFitnessPal'; }
 function workoutAppName(){ return (settings.workoutApp === 'other' ? settings.workoutAppOther : settings.workoutApp) || 'Caliber'; }
@@ -1109,6 +1129,8 @@ function cleanupSubscriptions(){
   unsubCheckins = unsubWeights = unsubSettings = unsubMeasurements = null;
   checkins = {}; weights = []; measurements = []; settings = defaultSettings();
   settingsLoaded = false; checkinsLoaded = false;
+  notifScheduleInitialized = false;
+  stopTimezoneRefreshLifecycle();
 }
 
 auth.onAuthStateChanged((user) => {
@@ -1120,6 +1142,7 @@ auth.onAuthStateChanged((user) => {
     currentCheckinDate = todayStr();
     subscribeData();
     initNotifications();
+    startTimezoneRefreshLifecycle();
   } else {
     uid = null;
     cleanupSubscriptions();
@@ -1168,6 +1191,10 @@ function subscribeData(){
     renderAll();
   }, (err) => console.error('measurements sync error', err));
 }
+
+document.addEventListener('visibilitychange', () => { if(uid && settingsLoaded && !document.hidden) syncTimezone(); });
+window.addEventListener('pageshow', () => { if(uid && settingsLoaded) syncTimezone(); });
+window.addEventListener('focus', () => { if(uid && settingsLoaded) syncTimezone(); });
 
 function markSynced(ok){
   const dot = document.getElementById('syncDot');
@@ -1229,6 +1256,7 @@ async function registerToken(){
     });
     if(token && uid){
       const tokensRef = db.collection('users').doc(uid).collection('tokens');
+      const installationId = getInstallationId();
       // A device can get reassigned a new FCM token any time the service
       // worker updates (which happens whenever the app gets a new version).
       // Without cleanup, old + new tokens both stay valid and both receive
@@ -1240,16 +1268,31 @@ async function registerToken(){
       const stale = existing.docs.filter((d) => d.id !== token);
       await Promise.all(stale.map((d) => d.ref.delete()));
       await tokensRef.doc(token).set({
+        token,
+        installationId,
+        schemaVersion: 2,
         createdAt: Date.now(),
+        lastSeenAt: Date.now(),
+        platform: isIOS() ? 'ios-web' : 'web',
         ua: navigator.userAgent
       });
     }
   } catch(e){ console.error('FCM token error', e); }
 }
 
+function getInstallationId(){
+  const key = 'coach-installation-id';
+  let id = localStorage.getItem(key);
+  if(!id){
+    id = (self.crypto && self.crypto.randomUUID) ? self.crypto.randomUUID() : `web-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    localStorage.setItem(key, id);
+  }
+  return id;
+}
+
 if(messaging){
   messaging.onMessage((payload) => {
-    const n = payload.notification || {};
+    const n = CoachLegacyCore.getPushContent(payload);
     if(n.title) alert(`${n.title}\n\n${n.body || ''}`);
   });
 }
@@ -1390,94 +1433,20 @@ const GOAL_WEIGHTS = { mobility: 1.5, alcohol: 2, sugar: 1, workout: 2, steps: 1
 // Returns not just what you earned (details) but exactly what cost you
 // points (missed) — Angela asked to actually see what kept a day off a 10.
 function calcScore(data, dateStr){
-  if(!data) return { score:0, details:[], missed:[] };
-  const ag = activeGoals();
-  const activeKeys = Object.keys(GOAL_WEIGHTS).filter((k) => ag[k]);
-  const totalW = activeKeys.reduce((s,k) => s + GOAL_WEIGHTS[k], 0) || 1;
-  const scale = 10 / totalW;
-  const wt = (k) => GOAL_WEIGHTS[k] * scale;
-
-  let pts = 0;
-  const details = [];
-  const missed = [];
-
-  if(ag.mobility){
-    const w = wt('mobility');
-    const perWeek = Math.min(7, Math.max(1, parseInt(ag.mobilityPerWeek) || 7));
-    if(data.mobility === 'yes'){ pts+=w; details.push('Mobility ✅'); }
-    else if(data.mobility === 'partial'){ pts+=w*0.5; missed.push(`Mobility: only partial (−${(w*0.5).toFixed(2)})`); }
-    else if(perWeek < 7){
-      // Frequency-based goal (e.g. 5x/week): missing a day is only a cost
-      // once you've used up your allowed "off" days for the week — exactly
-      // how workout rest-day allowance already works below.
-      const allowedMisses = 7 - perWeek;
-      const missesThisWeek = countGoalDaysInWeekUpTo(dateStr || todayStr(), (c) => c.mobility !== 'yes' && c.mobility !== 'partial');
-      if(missesThisWeek <= allowedMisses){ pts+=w; details.push(`Mobility — within your ${perWeek}x/week plan ✅`); }
-      else { missed.push(`Mobility: not logged, over your ${perWeek}x/week plan (−${w.toFixed(2)})`); }
-    } else { missed.push(`Mobility: not logged (−${w.toFixed(2)})`); }
-  }
-
-  if(ag.alcohol){
-    const w = wt('alcohol');
-    if(data.alcohol === 'no'){ pts+=w; details.push('No alcohol ✅'); }
-    else if(data.alcohol === 'yes'){ details.push('Had alcohol ❌'); missed.push(`Alcohol: had a drink (−${w.toFixed(2)})`); }
-    else { missed.push(`Alcohol: not logged (−${w.toFixed(2)})`); }
-  }
-
-  if(ag.sugar){
-    const w = wt('sugar');
-    if(data.sugar === 'no'){ pts+=w; details.push('No sugar ✅'); }
-    else if(data.sugar === 'yes'){ missed.push(`Sugar: had some (−${w.toFixed(2)})`); }
-    else { missed.push(`Sugar: not logged (−${w.toFixed(2)})`); }
-  }
-
-  if(ag.workout){
-    const w = wt('workout');
-    if(data.workout === 'full'){ pts+=w; details.push('Full workout ✅'); }
-    else if(data.workout === 'partial'){ pts+=w*0.5; missed.push(`Workout: partial session (−${(w*0.5).toFixed(2)})`); }
-    else if(data.workout === 'rest'){
-      const restAllowance = Math.max(0, 7 - (parseInt(settings.workoutDaysPerWeek)||4));
-      const restCount = dateStr ? countRestDaysInWeekUpTo(dateStr) : 1;
-      if(restCount <= restAllowance){ pts+=w; details.push('Planned rest day ✅'); }
-      else { pts+=w*0.25; missed.push(`Workout: rest day beyond your planned days off (−${(w*0.75).toFixed(2)})`); }
-    } else { missed.push(`Workout: not logged (−${w.toFixed(2)})`); }
-  }
-
-  if(ag.steps){
-    const w = wt('steps');
-    const steps = parseInt(data.stepsFinal) || 0;
-    const goal = stepGoal();
-    if(steps >= goal){ pts+=w; details.push('Step goal ✅'); }
-    else if(steps >= goal*0.75){ pts+=w*0.5; missed.push(`Steps: ${steps.toLocaleString()} logged, needed ${goal.toLocaleString()} (−${(w*0.5).toFixed(2)})`); }
-    else { missed.push(steps ? `Steps: only ${steps.toLocaleString()} logged, needed ${goal.toLocaleString()} (−${w.toFixed(2)})` : `Steps: not logged (−${w.toFixed(2)})`); }
-  }
-
-  if(ag.meals){
-    const w = wt('meals');
-    const per = w / 3;
-    let mealCount = 0;
-    if(data.breakfast === 'yes'){ pts+=per; mealCount++; } else missed.push(`Breakfast: not logged (−${per.toFixed(2)})`);
-    if(data.lunch === 'yes'){ pts+=per; mealCount++; } else missed.push(`Lunch: not logged (−${per.toFixed(2)})`);
-    if(data.dinner === 'yes'){ pts+=per; mealCount++; } else missed.push(`Dinner: not logged (−${per.toFixed(2)})`);
-    if(mealCount === 3){ details.push('All meals logged ✅'); }
-  }
-
-  if(ag.water){
-    const w = wt('water');
-    const water = parseInt(data.waterOz) || 0;
-    const wGoal = waterGoal();
-    if(water >= wGoal){ pts+=w; details.push('Water goal ✅'); }
-    else { missed.push(`Water: ${water}oz logged, needed ${wGoal}oz (−${w.toFixed(2)})`); }
-  }
-
-  return { score: Math.min(10, Math.round(pts*10)/10), details, missed };
+  const targetDate = dateStr || todayStr();
+  return CoachLegacyCore.calculateLegacyScore(data, {
+    activeGoals: activeGoals(),
+    goalWeights: GOAL_WEIGHTS,
+    workoutDaysPerWeek: settings.workoutDaysPerWeek,
+    stepGoal: stepGoal(),
+    waterGoal: waterGoal(),
+    mobilityMissesThisWeek: () => countGoalDaysInWeekUpTo(targetDate, (c) => c.mobility !== 'yes' && c.mobility !== 'partial'),
+    restDaysThisWeek: () => dateStr ? countRestDaysInWeekUpTo(dateStr) : 1,
+  });
 }
-
 // ── SCORE COMPARISONS (yesterday / personal best) ──────────────────────────
 function yesterdayStr(dateStr){
-  const d = parseDateStr(dateStr);
-  d.setDate(d.getDate() - 1);
-  return todayStr(d);
+  return CoachLegacyCore.yesterdayStr(dateStr);
 }
 function bestScoreExcluding(excludeDateStr){
   let best = null, bestDate = null;
@@ -1530,10 +1499,7 @@ function celebrate(){
 // looks like a failing grade. Deliberately separate from calcScore().
 const PROGRESS_KEY_GATE = { mobility:'mobility', water:'water', breakfast:'meals', lunch:'meals', workout:'workout', alcohol:'alcohol', sugar:'sugar', dinner:'meals' };
 function countProgress(data){
-  const ag = activeGoals();
-  const keys = Object.keys(PROGRESS_KEY_GATE).filter((k) => ag[PROGRESS_KEY_GATE[k]]);
-  const done = keys.filter((k) => data && data[k]).length;
-  return { done, total: keys.length || 1 };
+  return CoachLegacyCore.countProgress(data, activeGoals(), PROGRESS_KEY_GATE);
 }
 
 // ── RENDER ───────────────────────────────────────────────────────────────
@@ -2117,13 +2083,19 @@ function refreshNotifAddBtn(){
 
 function saveNotifSchedule(){
   const rows = Array.from(document.querySelectorAll('[data-notif-row]'));
-  const schedule = rows.map((row) => ({
+  const requested = rows.map((row) => ({
     time: row.querySelector('.notif-time').value || '07:00',
     type: row.querySelector('.notif-type').value,
   })).filter((s) => s.time);
-  if(schedule.length > 7){ alert('Max 7 reminders for now.'); return; }
+  const schedule = CoachLegacyCore.normalizeNotificationSchedule(requested, Object.keys(NOTIF_TYPE_LABELS), 7);
   db.collection('users').doc(uid).collection('meta').doc('settings').set({ notifSchedule: schedule }, { merge: true })
-    .then(() => alert(schedule.length ? `Notification schedule saved — ${schedule.length} reminder${schedule.length===1?'':'s'} set.` : 'Notification schedule cleared — no reminders will fire.'))
+    .then(() => {
+      notifScheduleInitialized = false;
+      renderNotifSchedule();
+      const duplicatesRemoved = requested.length - schedule.length;
+      const suffix = duplicatesRemoved ? ` ${duplicatesRemoved} duplicate reminder${duplicatesRemoved===1?' was':'s were'} removed.` : '';
+      alert((schedule.length ? `Notification schedule saved — ${schedule.length} reminder${schedule.length===1?'':'s'} set.` : 'Notification schedule cleared — no reminders will fire.') + suffix);
+    })
     .catch((e) => alert('Could not save: ' + e.message));
 }
 
