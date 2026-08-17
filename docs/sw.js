@@ -3,12 +3,13 @@
    and (2) Firebase Cloud Messaging background push notifications.
    Keeping both in ONE file avoids the two-service-workers-fighting-over-one-scope problem. */
 
-const CACHE_NAME = 'coach-angela-v16';
+const CACHE_NAME = 'coach-angela-v17';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
   './firebase-config.js',
+  './js/legacy-core.js',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
@@ -95,16 +96,16 @@ try {
   const messaging = firebase.messaging();
 
   messaging.onBackgroundMessage((payload) => {
-    const data = payload.notification || payload.data || {};
+    const data = payload.data || payload.notification || {};
     const title = data.title || 'Coach';
     const body = data.body || 'Check in now.';
     self.registration.showNotification(title, {
       body: body,
       icon: './icons/icon-192.png',
       badge: './icons/icon-192.png',
-      tag: 'coach-reminder',
+      tag: data.eventId || 'coach-reminder',
       renotify: true,
-      data: { url: './index.html' }
+      data: { url: data.url || './index.html' }
     });
   });
 } catch (e) {

@@ -1,0 +1,8 @@
+{
+  "name": "angela-coach-app",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/hardening.test.js",
+    "check": "node --check functions/index.js && node --check functions/notification-helpers.js && node --check docs/js/legacy-core.js && node --test tests/hardening.test.js"
+  }
+}

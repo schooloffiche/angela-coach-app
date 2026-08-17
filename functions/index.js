@@ -22,6 +22,7 @@ const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { setGlobalOptions } = require('firebase-functions/v2');
 const logger = require('firebase-functions/logger');
 const admin = require('firebase-admin');
+const { normalizeSchedule, tokenRecordsFromSnapshotDocs, dataPayload } = require('./notification-helpers');
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -189,7 +190,7 @@ exports.checkNotifications = onSchedule({ schedule: 'every 15 minutes', timeZone
       if (!settingsDoc.exists) continue;
       const settings = settingsDoc.data();
 
-      const schedule = Array.isArray(settings.notifSchedule) ? settings.notifSchedule : [];
+      const schedule = normalizeSchedule(settings.notifSchedule, Object.keys(MESSAGE_BUILDERS));
       if (schedule.length === 0) continue;
 
       const tz = settings.notifTimezone || DEFAULT_TIMEZONE;
@@ -224,7 +225,8 @@ exports.checkNotifications = onSchedule({ schedule: 'every 15 minutes', timeZone
         getRecentCheckins(uid),
         db.collection('users').doc(uid).collection('tokens').get(),
       ]);
-      const tokens = tokensSnap.docs.map((d) => d.id);
+      const tokenRecords = tokenRecordsFromSnapshotDocs(tokensSnap.docs);
+      const tokens = tokenRecords.map((record) => record.token);
 
       if (tokens.length === 0) {
         logger.info(`[notif] ${uid}: no registered devices, marking as handled`);
@@ -243,15 +245,16 @@ exports.checkNotifications = onSchedule({ schedule: 'every 15 minutes', timeZone
       for (const slot of activeToSend) {
         const built = MESSAGE_BUILDERS[slot.type](ctx);
         if (!built) continue;
+        const eventId = `${uid}_${todayLocal}_${slot.time}_${slot.type}`;
         const resp = await admin.messaging().sendEachForMulticast({
-          notification: { title: built.title, body: built.body },
+          data: dataPayload(built, eventId),
           tokens,
         });
         resp.responses.forEach((r, i) => {
           if (!r.success) {
             const code = r.error && r.error.code;
             if (code === 'messaging/invalid-registration-token' || code === 'messaging/registration-token-not-registered') {
-              db.collection('users').doc(uid).collection('tokens').doc(tokens[i]).delete().catch(() => {});
+              tokenRecords[i].ref.delete().catch(() => {});
             } else {
               logger.warn(`[notif] ${uid}: send failed for ${slot.type}`, r.error);
             }
