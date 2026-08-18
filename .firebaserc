@@ -1,6 +1,7 @@
 {
   "projects": {
-    "default": "health-coach-2ab07"
+    "default": "health-coach-2ab07",
+    "staging": "angela-coach-staging"
   },
   "targets": {},
   "etags": {}

@@ -5,8 +5,8 @@
     "node": "20"
   },
   "scripts": {
-    "test": "node --test tests/hardening.test.js",
-    "check": "node --check functions/index.js && node --check functions/notification-helpers.js && node --check functions/v2-backend.js && node --check docs/js/legacy-core.js && node --test tests/hardening.test.js",
+    "test": "node --test tests/hardening.test.js tests/firebase-environment.test.js",
+    "check": "node --check functions/index.js && node --check functions/notification-helpers.js && node --check functions/v2-backend.js && node --check docs/js/legacy-core.js && node --check docs/firebase-environment.js && node --test tests/hardening.test.js tests/firebase-environment.test.js",
     "build:shared": "npm --prefix functions run build:shared",
     "test:v2": "npm --prefix functions test",
     "test:rules": "npm --prefix functions run test:rules",

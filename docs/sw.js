@@ -9,6 +9,7 @@ const APP_SHELL = [
   './index.html',
   './manifest.json',
   './firebase-config.js',
+  './firebase-environment.js',
   './js/legacy-core.js',
   './js/v2/shared-engine.js',
   './js/v2/progress.js',
@@ -59,7 +60,7 @@ self.addEventListener('fetch', (event) => {
   // firebase-config.js can change (new keys, VAPID rotation) without the service
   // worker file itself changing, so it must never be served stale from cache —
   // always try the network first, and only fall back to cache if offline.
-  if (url.includes('firebase-config.js')) {
+  if (url.includes('firebase-config.js') || url.includes('firebase-environment.js')) {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
@@ -112,24 +113,28 @@ self.addEventListener('fetch', (event) => {
 importScripts('https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js');
 importScripts('./firebase-config.js'); // defines self.firebaseConfig via `var firebaseConfig`
+importScripts('./firebase-environment.js');
 
 try {
-  firebase.initializeApp(firebaseConfig);
-  const messaging = firebase.messaging();
+  const firebaseEnvironment = resolveFirebaseEnvironment({hostname:self.location.hostname,search:self.location.search});
+  if (firebaseEnvironment.name !== 'emulator' && firebaseEnvironment.vapidKey) {
+    firebase.initializeApp(firebaseEnvironment.config);
+    const messaging = firebase.messaging();
 
-  messaging.onBackgroundMessage((payload) => {
-    const data = payload.data || payload.notification || {};
-    const title = data.title || 'Coach';
-    const body = data.body || 'Check in now.';
-    self.registration.showNotification(title, {
-      body: body,
-      icon: './icons/icon-192.png',
-      badge: './icons/icon-192.png',
-      tag: data.eventId || 'coach-reminder',
-      renotify: true,
-      data: { url: data.url || './index.html' }
+    messaging.onBackgroundMessage((payload) => {
+      const data = payload.data || payload.notification || {};
+      const title = data.title || 'Coach';
+      const body = data.body || 'Check in now.';
+      self.registration.showNotification(title, {
+        body: body,
+        icon: './icons/icon-192.png',
+        badge: './icons/icon-192.png',
+        tag: data.eventId || 'coach-reminder',
+        renotify: true,
+        data: { url: data.url || './index.html' }
+      });
     });
-  });
+  }
 } catch (e) {
   // firebase-config.js not filled in yet — background push will silently no-op
   // until REPLACE_ME values are set. Foreground app still works fine.

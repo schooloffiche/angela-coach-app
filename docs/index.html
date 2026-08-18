@@ -1028,6 +1028,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-functions-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js"></script>
 <script src="./firebase-config.js"></script>
+<script src="./firebase-environment.js"></script>
 <script src="./js/legacy-core.js"></script>
 <script src="./js/v2/shared-engine.js"></script>
 <script src="./js/v2/progress.js"></script>
@@ -1089,9 +1090,9 @@ function svgIcon(key, size) {
 }
 
 // ── FIREBASE INIT ───────────────────────────────────────────────────────────
-const emulatorMode = new URLSearchParams(location.search).get('emulator') === '1';
-if (emulatorMode && !['localhost','127.0.0.1'].includes(location.hostname)) throw new Error('Emulator mode is restricted to loopback hosts.');
-firebase.initializeApp(emulatorMode ? {apiKey:'demo-key',authDomain:'localhost',projectId:'demo-angela-v2d',appId:'demo-app'} : firebaseConfig);
+const firebaseEnvironment = resolveFirebaseEnvironment({hostname:location.hostname,search:location.search});
+const emulatorMode = firebaseEnvironment.name === 'emulator';
+firebase.initializeApp(firebaseEnvironment.config);
 const auth = firebase.auth();
 const db = firebase.firestore();
 const cloudFunctions = firebase.app().functions('us-central1');
@@ -1101,14 +1102,17 @@ if (emulatorMode) {
   cloudFunctions.useEmulator('127.0.0.1', 5001);
   const badge=document.createElement('div');badge.id='emulator-mode-badge';badge.textContent='LOCAL EMULATOR — TEST DATA';badge.setAttribute('role','status');badge.style.cssText='position:fixed;z-index:99999;right:8px;bottom:8px;background:#4b2354;color:white;padding:6px 9px;border-radius:6px;font:700 10px sans-serif';document.body.appendChild(badge);
 }
+if (firebaseEnvironment.name === 'staging') {
+  const badge=document.createElement('div');badge.id='staging-mode-badge';badge.textContent='STAGING';badge.setAttribute('role','status');badge.style.cssText='position:fixed;z-index:99999;right:8px;bottom:8px;background:#9a3412;color:white;padding:6px 9px;border-radius:6px;font:700 10px sans-serif;letter-spacing:.08em';document.body.appendChild(badge);
+}
 let messaging = null;
-try { messaging = !emulatorMode && firebase.messaging.isSupported() ? firebase.messaging() : null; } catch (e) { messaging = null; }
+try { messaging = !emulatorMode && firebaseEnvironment.vapidKey && firebase.messaging.isSupported() ? firebase.messaging() : null; } catch (e) { messaging = null; }
 
 if (!emulatorMode) db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 
 let swRegistration = null;
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').then((reg) => { swRegistration = reg; }).catch(() => {});
+  navigator.serviceWorker.register(emulatorMode ? './sw.js?emulator=1' : './sw.js').then((reg) => { swRegistration = reg; }).catch(() => {});
 }
 
 // ── STATE ────────────────────────────────────────────────────────────────
@@ -1412,7 +1416,7 @@ async function registerToken(){
   if(!messaging) return;
   try {
     const token = await messaging.getToken({
-      vapidKey: VAPID_KEY,
+      vapidKey: firebaseEnvironment.vapidKey,
       serviceWorkerRegistration: swRegistration || undefined
     });
     if(token && uid){
