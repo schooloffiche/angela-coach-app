@@ -12,7 +12,7 @@
   "private": true,
   "scripts": {
     "build:shared": "node ../scripts/build-shared-v2.js",
-    "test": "npm run build:shared && node --test ../tests/v2-engine.test.js ../tests/materializer.test.js ../tests/legacy-comparison.test.js ../tests/focus-view-model.test.js ../tests/focus-week-simulation.test.js ../tests/focus-actions.test.js ../tests/phase2c.test.js ../tests/shared-v2-parity.test.js ../tests/focus-diagnostics.test.js ../tests/progress-read-model.test.js ../tests/progress-sprint-simulation.test.js ../tests/progress-ui.test.js ../tests/weekly-coach.test.js",
+    "test": "npm run build:shared && node --test ../tests/v2-engine.test.js ../tests/materializer.test.js ../tests/legacy-comparison.test.js ../tests/focus-view-model.test.js ../tests/focus-week-simulation.test.js ../tests/focus-actions.test.js ../tests/phase2c.test.js ../tests/shared-v2-parity.test.js ../tests/focus-diagnostics.test.js ../tests/progress-read-model.test.js ../tests/progress-sprint-simulation.test.js ../tests/progress-ui.test.js ../tests/weekly-coach.test.js ../tests/ux-refinement.test.js",
     "test:rules": "node ../scripts/run-firestore-rules-tests.js",
     "test:backend": "npm run build:shared && node ../scripts/run-backend-emulator-tests.js",
     "test:e2e": "npm run build:shared && node ../scripts/run-e2e.js",

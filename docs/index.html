@@ -386,13 +386,13 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
 .focus-readonly-note { text-align:center; margin:10px 0; }.focus-empty { padding:28px 12px; text-align:center; color:var(--gray); }
 .focus-actions { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:8px; }
 .focus-actions button,.focus-closeout button { border:1px solid var(--border); border-radius:9px; background:var(--white); color:var(--card-text); padding:7px 10px; font:700 10px var(--font-head); cursor:pointer; }
-.focus-actions button.primary,.focus-closeout button.primary { background:var(--coral); border-color:var(--coral); color:#fff; }
+.focus-actions button.primary,.focus-closeout button.primary { background:#a9365a; border-color:#a9365a; color:#fff; }
 .focus-actions button:focus-visible,.focus-closeout button:focus-visible,.focus-actions summary:focus-visible { outline:3px solid var(--teal); outline-offset:2px; }
 .focus-actions button:disabled,.focus-closeout button:disabled { opacity:.68; cursor:not-allowed; }
-.focus-actions details { position:relative; }.focus-actions summary { cursor:pointer; font:700 10px var(--font-head); color:var(--gray); padding:7px; }
+.focus-actions details { position:relative; }.focus-actions summary { cursor:pointer; font:700 10px var(--font-head); color:var(--focus-muted); padding:7px; }
 .focus-actions details[open] { display:flex; gap:5px; flex-wrap:wrap; }.focus-preview-label { font-size:10px; color:var(--gray); }
 .focus-resolution { margin-top:14px; }.focus-closeout,.focus-closed { margin-top:16px; padding:14px; border:1px solid var(--border); border-radius:14px; background:var(--white); display:grid; gap:9px; }
-.focus-closeout label { display:grid; gap:4px; font:700 10px var(--font-head); color:var(--gray); }.focus-closeout textarea,.focus-closeout select { width:100%; }
+.focus-closeout label { display:grid; gap:4px; font:700 10px var(--font-head); color:var(--focus-muted); }.focus-closeout textarea,.focus-closeout select { width:100%; }
 .focus-closed strong { font:800 25px var(--font-head); color:var(--teal-dark); }.focus-closed span { color:var(--gray); font-size:11px; }.focus-error { color:var(--danger); }
 .focus-sheet { width:min(92vw,440px); max-height:85vh; border:0; border-radius:18px; padding:0; background:var(--white); color:var(--card-text); box-shadow:0 20px 60px rgba(0,0,0,.3); }
 .focus-sheet::backdrop { background:rgba(15,25,35,.62); }.focus-sheet form { display:grid; gap:14px; padding:18px; }.focus-sheet header h2 { margin:0; font:800 20px var(--font-head); }.focus-sheet header p { margin:5px 0 0; color:var(--gray); font-size:11px; line-height:1.5; }
@@ -427,6 +427,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
 .progress-pillars { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; list-style:none; padding:0; }.progress-pillars li { display:flex; justify-content:space-between; padding:10px; background:var(--card); border:1px solid var(--border); border-radius:10px; font-size:11px; text-transform:capitalize; }
 .progress-all-history { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px; margin:7px 0; }.progress-empty { color:var(--focus-muted); padding:16px; text-align:center; }
 .theme-dark #page-progress { color:var(--card-text); }.theme-dark .progress-header { background:linear-gradient(135deg,#332d38,#293632); }.theme-dark .progress-headline>div,.theme-dark .progress-patterns article,.theme-dark .progress-habit,.theme-dark .progress-sprint,.theme-dark .progress-pillars li,.theme-dark .progress-all-history { background:var(--card); }.theme-dark .progress-recovery { background:#203f32; color:#b9efd1; }.theme-dark .progress-anchor { color:#ffe4a3; background:#4c4028; border-color:#8f7745; }
+.v2-checkin-header { margin-bottom:16px; }.v2-checkin-header h1 { font:800 26px var(--font-head); margin:2px 0 0; }.v2-checkin-logging-title { font:700 17px var(--font-head); margin:22px 0 10px; }#v2CheckinTop>section,#v2CheckinCompleted>section { margin:0 0 22px; }#v2CheckinTop>section>h2,#v2CheckinCompleted h2 { font:700 17px var(--font-head); margin-bottom:10px; }
 #weeklyMeetingEntry { margin:20px 0; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--card); }
 #weeklyMeetingEntry button,#page-weekly-coach button { min-height:44px; margin-top:10px; }
 #page-weekly-coach { max-width:680px; margin:0 auto; color:var(--dark); }
@@ -491,11 +492,11 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
     </div>
   </div>
   <div class="nav-tabs">
-    <button class="nav-tab active" onclick="showPage('today',this)">Today</button>
-    <button class="nav-tab" onclick="showPage('checkin',this)">Check-In</button>
-    <button class="nav-tab" onclick="showPage('weight',this)">Weight</button>
-    <button class="nav-tab" id="focusNavTab" onclick="showPage('focus',this)" hidden>Focus</button>
-    <button class="nav-tab" id="progressNavTab" onclick="showPage('progress',this)" hidden>Progress</button>
+    <button class="nav-tab active" id="todayNavTab" onclick="showPage('today',this,{userInitiated:true})">Today</button>
+    <button class="nav-tab" id="checkinNavTab" onclick="showPage('checkin',this,{userInitiated:true})">Check-In</button>
+    <button class="nav-tab" id="weightNavTab" onclick="showPage('weight',this,{userInitiated:true})">Weight</button>
+    <button class="nav-tab" id="focusNavTab" onclick="showPage('focus',this,{userInitiated:true})" hidden>Focus</button>
+    <button class="nav-tab" id="progressNavTab" onclick="showPage('progress',this,{userInitiated:true})" hidden>Progress</button>
   </div>
 </div>
 <div class="nav-menu-backdrop" id="navMenuBackdrop" onclick="closeNavMenu()"></div>
@@ -612,6 +613,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
 
 <!-- CHECK-IN PAGE -->
 <div class="page" id="page-checkin">
+  <div id="v2CheckinTop" hidden></div>
+  <div id="legacyCheckinContent">
   <div class="input-card">
     <h3><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.2" width="14" height="12.6" rx="1.5"/><path d="M3 8.2h14M7 2.2v4M13 2.2v4"/></svg> Which day is this for?</h3>
     <input type="date" id="ci-date" onchange="loadCheckinForm(this.value)" />
@@ -753,6 +756,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
   </div>
 
   <div id="ci-save-buttons"></div>
+  </div>
+  <div id="v2CheckinCompleted" hidden></div>
 
 </div>
 
@@ -1048,6 +1053,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
 <script src="./js/v2/focus-sheets.js"></script>
 <script src="./js/v2/focus-actions.js"></script>
 <script src="./js/v2/focus-ui.js"></script>
+<script src="./js/v2/navigation.js"></script>
 <script src="./js/v2/progress-cache.js"></script>
 <script src="./js/v2/progress-repository.js"></script>
 <script src="./js/v2/progress-ui.js"></script>
@@ -1135,6 +1141,7 @@ let timezoneRefreshInFlight = false;
 let focusController = null;
 let progressController = null;
 let weeklyCoachController = null;
+let v2Navigation = null;
 
 function defaultSettings(){
   return {
@@ -1162,11 +1169,17 @@ function defaultSettings(){
   };
 }
 
+v2Navigation = CoachV2Navigation.create({
+  document,
+  activePage: () => (document.querySelector('.page.active')?.id || 'page-today').replace('page-',''),
+  show: (id, tab, meta) => showPage(id, tab, meta)
+});
 focusController = CoachFocusUI.create({
   db,
   functions: cloudFunctions,
   getLegacyInput: () => ({ settings, checkins }),
-  showLegacyToday: () => showPage('today', document.querySelectorAll('.nav-tab')[0])
+  showLegacyToday: () => showPage('today', document.getElementById('todayNavTab')),
+  onFlagChange: (enabled) => v2Navigation.apply(enabled ? {habitEngineV2:true,migrationState:'test'} : null)
 });
 progressController = CoachProgressUI.create({
   db,
@@ -1174,7 +1187,7 @@ progressController = CoachProgressUI.create({
     const requested = new URLSearchParams(location.search).get('progressDate');
     return emulatorMode && /^\d{4}-\d{2}-\d{2}$/.test(requested||'') ? requested : todayStr();
   },
-  showLegacy: () => showPage('today', document.querySelectorAll('.nav-tab')[0]),
+  showLegacy: () => showPage('today', document.getElementById('todayNavTab')),
   onModel: (model, derived) => weeklyCoachController && weeklyCoachController.setEvidence(model, derived)
 });
 weeklyCoachController = CoachWeeklyCoachUI.create({
@@ -1293,6 +1306,7 @@ function cleanupSubscriptions(){
   if(focusController) focusController.stop();
   if(progressController) progressController.stop();
   if(weeklyCoachController) weeklyCoachController.stop();
+  if(v2Navigation) v2Navigation.reset();
 }
 
 auth.onAuthStateChanged((user) => {
@@ -2565,7 +2579,8 @@ function closeNavMenu(){
   document.getElementById('navMenu').classList.remove('open');
   document.getElementById('navMenuBackdrop').classList.remove('open');
 }
-function showPage(id, tabEl){
+function showPage(id, tabEl, options){
+  if(options&&options.userInitiated&&v2Navigation)v2Navigation.noteUserNavigation(id);
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
