@@ -19,9 +19,12 @@
  */
 
 const { onSchedule } = require('firebase-functions/v2/scheduler');
+const { onCall } = require('firebase-functions/v2/https');
 const { setGlobalOptions } = require('firebase-functions/v2');
 const logger = require('firebase-functions/logger');
 const admin = require('firebase-admin');
+const { normalizeSchedule, tokenRecordsFromSnapshotDocs, dataPayload } = require('./notification-helpers');
+const v2Backend = require('./v2-backend');
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -31,6 +34,62 @@ const db = admin.firestore();
 const DEFAULT_TIMEZONE = 'America/New_York';
 
 setGlobalOptions({ region: 'us-central1', maxInstances: 3 });
+
+function callableAuth(request) {
+  return request.auth && request.auth.uid ? request.auth.uid : null;
+}
+
+const STAGING_PROJECT = 'angela-coach-staging';
+const STAGING_PILOT_UID = 'uD0rC5MC6pdOqk2tv7JtKvJMq9s2';
+function stagingPilotAuth(request) {
+  const uid = callableAuth(request);
+  const projectId = process.env.GCLOUD_PROJECT || admin.app().options.projectId;
+  if (projectId !== STAGING_PROJECT) return { ok:false, code:'staging_project_required' };
+  if (uid !== STAGING_PILOT_UID) return { ok:false, code:'authorized_staging_user_required' };
+  return { ok:true, uid };
+}
+
+exports.v2MaterializeHorizon = onCall(async (request) => {
+  const uid = callableAuth(request);
+  if (!uid) return { ok: false, code: 'authentication_required' };
+  return v2Backend.materialize(db, uid, request.data && request.data.localDate, new Date().toISOString());
+});
+
+exports.v2CreateSetupSprint = onCall(async (request) => {
+  const uid = callableAuth(request);
+  if (!uid) return { ok: false, code: 'authentication_required' };
+  return v2Backend.createSetupSprint(db, uid, request.data || {}, new Date().toISOString());
+});
+
+exports.v2CreateStagingSetupSprint = onCall(async (request) => {
+  const auth = stagingPilotAuth(request);
+  if (!auth.ok) return auth;
+  return v2Backend.createSetupSprint(db, auth.uid, request.data || {}, new Date().toISOString());
+});
+
+exports.v2EndStagingPilot = onCall(async (request) => {
+  const auth = stagingPilotAuth(request);
+  if (!auth.ok) return auth;
+  return v2Backend.endStagingPilot(db, auth.uid, request.data || {}, new Date().toISOString());
+});
+
+exports.v2CloseDay = onCall(async (request) => {
+  const uid = callableAuth(request);
+  if (!uid) return { ok: false, code: 'authentication_required' };
+  return v2Backend.closeDay(db, uid, request.data || {}, new Date().toISOString());
+});
+
+exports.v2CorrectDay = onCall(async (request) => {
+  const uid = callableAuth(request);
+  if (!uid) return { ok: false, code: 'authentication_required' };
+  return v2Backend.correctDay(db, uid, request.data || {}, new Date().toISOString());
+});
+
+exports.v2ApplyMeetingRecommendation = onCall(async (request) => {
+  const uid = callableAuth(request);
+  if (!uid) return { ok: false, code: 'authentication_required' };
+  return v2Backend.applyMeetingRecommendation(db, uid, request.data || {}, new Date().toISOString());
+});
 
 // ── HELPERS ──────────────────────────────────────────────────────────────
 function todayStrInTZ(tz) {
@@ -189,7 +248,7 @@ exports.checkNotifications = onSchedule({ schedule: 'every 15 minutes', timeZone
       if (!settingsDoc.exists) continue;
       const settings = settingsDoc.data();
 
-      const schedule = Array.isArray(settings.notifSchedule) ? settings.notifSchedule : [];
+      const schedule = normalizeSchedule(settings.notifSchedule, Object.keys(MESSAGE_BUILDERS));
       if (schedule.length === 0) continue;
 
       const tz = settings.notifTimezone || DEFAULT_TIMEZONE;
@@ -224,7 +283,8 @@ exports.checkNotifications = onSchedule({ schedule: 'every 15 minutes', timeZone
         getRecentCheckins(uid),
         db.collection('users').doc(uid).collection('tokens').get(),
       ]);
-      const tokens = tokensSnap.docs.map((d) => d.id);
+      const tokenRecords = tokenRecordsFromSnapshotDocs(tokensSnap.docs);
+      const tokens = tokenRecords.map((record) => record.token);
 
       if (tokens.length === 0) {
         logger.info(`[notif] ${uid}: no registered devices, marking as handled`);
@@ -243,15 +303,16 @@ exports.checkNotifications = onSchedule({ schedule: 'every 15 minutes', timeZone
       for (const slot of activeToSend) {
         const built = MESSAGE_BUILDERS[slot.type](ctx);
         if (!built) continue;
+        const eventId = `${uid}_${todayLocal}_${slot.time}_${slot.type}`;
         const resp = await admin.messaging().sendEachForMulticast({
-          notification: { title: built.title, body: built.body },
+          data: dataPayload(built, eventId),
           tokens,
         });
         resp.responses.forEach((r, i) => {
           if (!r.success) {
             const code = r.error && r.error.code;
             if (code === 'messaging/invalid-registration-token' || code === 'messaging/registration-token-not-registered') {
-              db.collection('users').doc(uid).collection('tokens').doc(tokens[i]).delete().catch(() => {});
+              tokenRecords[i].ref.delete().catch(() => {});
             } else {
               logger.warn(`[notif] ${uid}: send failed for ${slot.type}`, r.error);
             }

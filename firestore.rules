@@ -1,19 +1,166 @@
 rules_version = '2';
 
-// Data model:
-//   /users/{uid}/meta/settings        -> sprint + goal config (1 doc)
-//   /users/{uid}/checkins/{yyyy-mm-dd} -> one doc per day
-//   /users/{uid}/weights/{yyyy-mm-dd}  -> one doc per weigh-in day
-//   /users/{uid}/tokens/{tokenId}       -> registered FCM push tokens for this device/user
-//
-// Everything lives under the signed-in user's own uid. Nobody (including other
-// authenticated users) can read or write another user's subtree.
-
+// Legacy paths retain their existing access behavior. V2 adds lightweight
+// enum, identity, ownership, and closed-history guards.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function owns(uid) { return request.auth != null && request.auth.uid == uid; }
+    function creating() { return resource == null; }
+    function schemaV2() { return request.resource.data.schemaVersion == 2; }
+    function unchanged(field) { return creating() || request.resource.data[field] == resource.data[field]; }
+    function validTimestamp(value) { return value == null || value is timestamp; }
+    function dayAcceptsEvidence(uid, localDate) {
+      return !exists(/databases/$(database)/documents/users/$(uid)/days/$(localDate))
+        || get(/databases/$(database)/documents/users/$(uid)/days/$(localDate)).data.state == 'open';
+    }
 
-    match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    match /users/{uid} {
+      allow read, write: if false;
+      match /meta/settings { allow read, write: if owns(uid); }
+      match /meta/v2 {
+        allow read: if owns(uid);
+        allow create, update: if owns(uid) && schemaV2()
+          && request.resource.data.habitEngineV2 is bool
+          && request.resource.data.migrationState in ['legacy','test'];
+        allow delete: if false;
+      }
+      match /setupDrafts/v2 {
+        allow read: if owns(uid);
+        allow create, update: if owns(uid) && schemaV2()
+          && unchanged('createdAt')
+          && request.resource.data.draftId == 'v2'
+          && request.resource.data.status in ['in_progress','ready_for_review']
+          && request.resource.data.currentStep in ['habits','strength','cardio','core_habits','routine','review']
+          && request.resource.data.answers is map
+          && request.resource.data.skipped is list
+          && validTimestamp(request.resource.data.createdAt)
+          && validTimestamp(request.resource.data.updatedAt);
+        allow delete: if false;
+      }
+      match /checkins/{docId} { allow read, write: if owns(uid); }
+      match /weights/{docId} { allow read, write: if owns(uid); }
+      match /measurements/{docId} { allow read, write: if owns(uid); }
+      match /tokens/{docId} { allow read, write: if owns(uid); }
+
+      match /habitDefinitions/{habitId} {
+        allow read: if owns(uid);
+        allow create: if owns(uid) && !habitId.matches('^setup_.*') && schemaV2() && request.resource.data.habitId == habitId
+          && request.resource.data.pillar in ['move','fuel','rest','mind']
+          && request.resource.data.type in ['do','frequency','target','time','limit','avoid','routine']
+          && request.resource.data.source in ['system','user']
+          && request.resource.data.definitionVersion is int && request.resource.data.definitionVersion > 0
+          && request.resource.data.graduation.status in ['active','graduated'];
+        allow update: if owns(uid) && schemaV2() && unchanged('habitId') && unchanged('schemaVersion')
+          && request.resource.data.pillar in ['move','fuel','rest','mind']
+          && request.resource.data.type in ['do','frequency','target','time','limit','avoid','routine']
+          && request.resource.data.graduation.status in ['active','graduated']
+          && (request.resource.data.definitionVersion == resource.data.definitionVersion
+            || request.resource.data.definitionVersion == resource.data.definitionVersion + 1);
+        allow delete: if false;
+      }
+
+      match /sprints/{sprintId} {
+        allow read: if owns(uid);
+        allow create: if owns(uid) && !sprintId.matches('^setup-.*') && schemaV2() && unchanged('schemaVersion')
+          && request.resource.data.status in ['draft','active','paused','completed','cancelled']
+          && request.resource.data.startDate is string && request.resource.data.endDate is string;
+        allow update: if owns(uid) && schemaV2() && unchanged('schemaVersion')
+          && request.resource.data.status in ['draft','active','paused','completed','cancelled']
+          && request.resource.data.startDate is string && request.resource.data.endDate is string;
+        allow delete: if false;
+        match /habits/{membershipId} {
+          allow read: if owns(uid);
+          allow create: if owns(uid) && !sprintId.matches('^setup-.*') && schemaV2() && request.resource.data.membershipId == membershipId
+            && request.resource.data.pillarSnapshot in ['move','fuel','rest','mind']
+            && request.resource.data.typeSnapshot in ['do','frequency','target','time','limit','avoid','routine'];
+          allow update: if owns(uid) && schemaV2() && unchanged('schemaVersion') && unchanged('membershipId')
+            && unchanged('habitId') && unchanged('habitDefinitionVersion') && unchanged('habitNameSnapshot')
+            && unchanged('pillarSnapshot') && unchanged('typeSnapshot')
+            && unchanged('active') && unchanged('anchor') && unchanged('rule') && unchanged('schedule')
+            && unchanged('effectiveFrom') && unchanged('effectiveTo') && unchanged('graduation');
+          allow delete: if false;
+        }
+        match /changes/{changeId} {
+          allow read: if owns(uid);
+          allow create: if owns(uid) && schemaV2() && request.resource.data.type is string
+            && request.resource.data.effectiveDate is string && validTimestamp(request.resource.data.createdAt)
+            && request.resource.data.source != 'weekly_coach';
+          allow update, delete: if false;
+        }
+      }
+
+      match /opportunities/{opportunityId} {
+        allow read: if owns(uid);
+        allow create: if owns(uid) && (!('source' in request.resource.data) || request.resource.data.source != 'setup-creation')
+          && schemaV2() && request.resource.data.opportunityId == opportunityId
+          && request.resource.data.status in ['pending','done','partial','missed','intentional_skip','rescheduled','excused']
+          && request.resource.data.localDate is string && request.resource.data.effectiveTimezone is string
+          && dayAcceptsEvidence(uid, request.resource.data.localDate);
+        allow update: if owns(uid) && schemaV2() && unchanged('schemaVersion') && unchanged('opportunityId')
+          && unchanged('habitId') && unchanged('membershipId') && unchanged('sprintId')
+          && unchanged('localDate') && unchanged('effectiveTimezone') && unchanged('ruleSnapshot')
+          && unchanged('scheduleSnapshot')
+          && resource.data.status == 'pending'
+          && request.resource.data.status in ['done','partial','missed','intentional_skip','rescheduled','excused']
+          && (request.resource.data.status != 'excused'
+            || request.resource.data.resolution.reasonCategory in ['illness','injury','travel','life_event','plan_adjustment','other'])
+          && (request.resource.data.status != 'rescheduled' || request.resource.data.rescheduledTo is string);
+        allow delete: if false;
+      }
+
+      match /days/{localDate} {
+        allow read: if owns(uid);
+        allow create: if owns(uid) && schemaV2() && request.resource.data.localDate == localDate
+          && request.resource.data.state in ['open','closed'] && request.resource.data.scoreMax == 10;
+        allow update: if owns(uid) && schemaV2() && unchanged('schemaVersion') && unchanged('localDate')
+          && resource.data.state == 'open' && request.resource.data.state in ['open','closed']
+          && request.resource.data.scoreMax == 10;
+        allow delete: if false;
+        match /revisions/{revisionId} {
+          allow read: if owns(uid);
+          allow create: if owns(uid) && schemaV2() && request.resource.data.revisionId == revisionId
+            && request.resource.data.scoringVersion is string && validTimestamp(request.resource.data.editedAt);
+          allow update, delete: if false;
+        }
+      }
+
+      match /habitStats/{habitId} {
+        allow read: if owns(uid);
+        allow create, update: if owns(uid) && schemaV2();
+        allow delete: if false;
+      }
+      match /weeklyMeetings/{meetingId} {
+        allow read: if owns(uid);
+        allow create: if owns(uid) && schemaV2()
+          && request.resource.data.meetingId == meetingId
+          && request.resource.data.status in ['in_progress','completed','skipped']
+          && request.resource.data.weekStart is string && request.resource.data.weekEnd is string
+          && request.resource.data.calculationVersion is string
+          && request.resource.data.planMutationApplied == false;
+        allow update: if owns(uid) && schemaV2() && unchanged('schemaVersion')
+          && unchanged('meetingId') && unchanged('weekStart') && unchanged('weekEnd')
+          && unchanged('sprintId') && unchanged('calculationVersion')
+          && resource.data.status == 'in_progress'
+          && request.resource.data.status in ['in_progress','completed','skipped']
+          && request.resource.data.planMutationApplied == false;
+        allow delete: if false;
+      }
+      match /routines/{routineId} {
+        allow read: if owns(uid);
+        allow create: if owns(uid) && schemaV2() && request.resource.data.routineId == routineId
+          && request.resource.data.status in ['draft','active','expired','cancelled']
+          && request.resource.data.timezoneMode in ['current_location','home','fixed'];
+        allow update: if owns(uid) && schemaV2() && unchanged('schemaVersion') && unchanged('routineId');
+        allow delete: if false;
+      }
+      match /state/current {
+        allow read: if owns(uid);
+        allow create, update: if owns(uid) && schemaV2()
+          && request.resource.data.status in ['normal','paused','limited','traveling','recovering']
+          && (request.resource.data.policy == null
+            || request.resource.data.policy in ['full_pause','anchors_only','reduced_plan','excused_period']);
+        allow delete: if false;
+      }
     }
   }
 }

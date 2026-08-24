@@ -33,6 +33,7 @@
   --gray: #93899a;
   --dark-gray: #453f4a;
   --card-text: #1E2A3A;
+  --focus-muted: #6F6675;
   --coral-lt: #FAEBEF;
   --coral-mid: #E38FA6;
   --coral: #D8577F;
@@ -67,6 +68,7 @@ body.theme-dark {
   --gray: #8FA79F;
   --dark-gray: #D8E6E1;
   --card-text: #EAF3EF;
+  --focus-muted: #A8BCB5;
   --coral-lt: rgba(47,160,137,0.18);
   --coral-mid: #5FC2AC;
   --coral: #2FA089;
@@ -298,6 +300,7 @@ textarea { resize: none; height: 70px; }
 .nav-menu { display: none; position: absolute; top: 40px; right: 0; background: var(--white); border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); padding: 6px; min-width: 168px; z-index: 200; }
 .nav-menu.open { display: block; animation: coach-page-in 0.15s ease; }
 .nav-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; text-align: left; padding: 10px 12px; border-radius: 9px; font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--card-text); cursor: pointer; }
+.nav-menu-item[hidden] { display:none; }
 .nav-menu-item svg { flex-shrink: 0; color: var(--coral); }
 .nav-menu-item:active { background: var(--cream); }
 .nav-menu-backdrop { display: none; position: fixed; inset: 0; z-index: 150; }
@@ -358,6 +361,87 @@ textarea { resize: none; height: 70px; }
 /* Inputs/selects — deliberate focus glow instead of a plain border-color swap */
 input[type=number], input[type=text], input[type=email], input[type=password], input[type=date], textarea, select { border-radius: 10px; transition: border-color 0.15s, box-shadow 0.15s; }
 input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 22%, transparent); }
+
+/* Focus is an additive, flag-gated read-only page. It reuses the existing
+   palette and card language without changing legacy Today. */
+.focus-header { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.focus-header h1 { font-family:var(--font-head); font-size:24px; color:var(--dark); margin:0; }
+.focus-kicker,.focus-eyebrow { color:var(--coral-dark); font:800 11px/1.3 var(--font-head); letter-spacing:.09em; text-transform:uppercase; }
+.focus-source { font-size:10px; font-weight:700; color:var(--focus-muted); border:1px solid var(--border); border-radius:999px; padding:4px 8px; }
+.focus-coach { margin:0 0 12px; color:var(--card-text); line-height:1.5; }
+.focus-progress { display:flex; justify-content:space-between; gap:8px; font:700 11px var(--font-head); color:var(--focus-muted); margin-bottom:12px; }
+.focus-next { background:linear-gradient(150deg,var(--dark),color-mix(in srgb,var(--dark) 88%,var(--coral))); color:#fff; border-radius:18px; padding:18px; margin-bottom:16px; box-shadow:var(--shadow); }
+.focus-next h2 { color:#fff; font:800 22px/1.15 var(--font-head); margin:5px 0 8px; }
+.focus-next p { color:rgba(255,255,255,.8); margin:8px 0 0; font-size:12px; }
+.focus-next .focus-eyebrow { color:#ffd080; }.focus-next-empty { background:linear-gradient(150deg,var(--teal),color-mix(in srgb,var(--teal) 82%,black)); }
+.focus-next-meta { display:flex; align-items:center; gap:7px; font-size:12px; }.focus-anchor { display:inline-block; padding:2px 7px; border-radius:999px; background:var(--amber-lt); color:#704d00; font:800 9px var(--font-head); text-transform:uppercase; letter-spacing:.04em; }
+.focus-preview-note { margin-top:10px; border-top:1px solid rgba(255,255,255,.22); padding-top:9px; font-size:10px; color:rgba(255,255,255,.75); }
+.focus-section-title { font:800 13px var(--font-head); color:var(--card-text); margin:14px 0 8px; }
+.focus-list { list-style:none; margin:0; padding:0; border-radius:14px; overflow:hidden; border:1px solid var(--border); background:var(--white); }
+.focus-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 12px; border-bottom:1px solid var(--border); }.focus-row:last-child { border-bottom:0; }
+.focus-row-title { font:700 12px var(--font-head); color:var(--card-text); }.focus-row-meta,.focus-status,.focus-muted,.focus-readonly-note { font-size:10px; color:var(--focus-muted); }.focus-status { white-space:nowrap; }
+.focus-alert { border-left:4px solid var(--amber); background:var(--amber-lt); color:#5c460e; border-radius:10px; padding:10px 11px; margin-bottom:8px; font-size:11px; line-height:1.4; }
+.focus-completed { margin-top:14px; }.focus-completed summary { cursor:pointer; font:700 12px var(--font-head); color:var(--gray); padding:8px 0; }.focus-completed .focus-list { opacity:.82; }
+.focus-placeholder { display:flex; flex-direction:column; gap:3px; padding:12px; margin-top:14px; border:1px dashed var(--border); border-radius:12px; color:var(--card-text); font-size:11px; }.focus-placeholder span { color:var(--gray); font-size:10px; }
+.focus-help { width:100%; margin-top:14px; border:1px solid var(--border); border-radius:12px; padding:11px; background:var(--white); color:var(--gray); font:700 11px var(--font-head); display:flex; justify-content:space-between; }.focus-help:disabled { opacity:.7; cursor:not-allowed; }
+.focus-readonly-note { text-align:center; margin:10px 0; }.focus-empty { padding:28px 12px; text-align:center; color:var(--gray); }
+.focus-actions { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.focus-actions button,.focus-closeout button { border:1px solid var(--border); border-radius:9px; background:var(--white); color:var(--card-text); padding:7px 10px; font:700 10px var(--font-head); cursor:pointer; }
+.focus-actions button.primary,.focus-closeout button.primary { background:#a9365a; border-color:#a9365a; color:#fff; }
+.focus-actions button:focus-visible,.focus-closeout button:focus-visible,.focus-actions summary:focus-visible { outline:3px solid var(--teal); outline-offset:2px; }
+.focus-actions button:disabled,.focus-closeout button:disabled { opacity:.68; cursor:not-allowed; }
+.focus-actions details { position:relative; }.focus-actions summary { cursor:pointer; font:700 10px var(--font-head); color:var(--focus-muted); padding:7px; }
+.focus-actions details[open] { display:flex; gap:5px; flex-wrap:wrap; }.focus-preview-label { font-size:10px; color:var(--gray); }
+.focus-resolution { margin-top:14px; }.focus-closeout,.focus-closed { margin-top:16px; padding:14px; border:1px solid var(--border); border-radius:14px; background:var(--white); display:grid; gap:9px; }
+.focus-closeout label { display:grid; gap:4px; font:700 10px var(--font-head); color:var(--focus-muted); }.focus-closeout textarea,.focus-closeout select { width:100%; }
+.focus-closed strong { font:800 25px var(--font-head); color:var(--teal-dark); }.focus-closed span { color:var(--gray); font-size:11px; }.focus-error { color:var(--danger); }
+.focus-sheet { width:min(92vw,440px); max-height:85vh; border:0; border-radius:18px; padding:0; background:var(--white); color:var(--card-text); box-shadow:0 20px 60px rgba(0,0,0,.3); }
+.focus-sheet::backdrop { background:rgba(15,25,35,.62); }.focus-sheet form { display:grid; gap:14px; padding:18px; }.focus-sheet header h2 { margin:0; font:800 20px var(--font-head); }.focus-sheet header p { margin:5px 0 0; color:var(--gray); font-size:11px; line-height:1.5; }
+.focus-sheet-body { display:grid; gap:9px; overflow:auto; }.focus-sheet label,.focus-sheet legend { font:700 11px var(--font-head); }.focus-sheet input,.focus-sheet select,.focus-sheet textarea { width:100%; min-height:44px; }.focus-sheet fieldset { display:grid; gap:8px; border:1px solid var(--border); border-radius:12px; }.focus-sheet .focus-slot { display:flex; align-items:center; gap:8px; min-height:44px; }.focus-sheet .focus-slot input { width:auto; min-height:auto; }.focus-sheet footer { display:flex; justify-content:flex-end; gap:8px; }.focus-sheet button { min-height:44px; border:1px solid var(--border); border-radius:10px; padding:0 14px; background:var(--white); font-weight:700; }.focus-sheet button.primary { color:#fff; background:var(--coral); border-color:var(--coral); }.focus-sheet button:focus-visible,.focus-sheet input:focus-visible,.focus-sheet select:focus-visible,.focus-sheet textarea:focus-visible { outline:3px solid var(--teal); outline-offset:2px; }.focus-field-error { min-height:1em; margin:0; color:var(--red); font-size:11px; }
+.theme-dark .focus-header h1,.theme-dark .focus-section-title,.theme-dark .focus-row-title,.theme-dark .focus-placeholder { color:var(--card-text); }
+.theme-dark .focus-anchor { color:#FFE4A3; background:rgba(224,168,61,.22); border:1px solid rgba(255,228,163,.45); }
+
+/* V2 Progress — interpretation-first, exact test flag only */
+#page-progress { max-width:760px; margin:0 auto; color:var(--dark); }
+.progress-header { padding:18px; border-radius:18px; background:linear-gradient(135deg,#fff8f5,#f7f2fb); border:1px solid var(--border); margin-bottom:20px; }
+.progress-kicker { color:var(--coral); font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+.progress-header h1 { font:700 26px/1.15 var(--font-head); margin:5px 0 6px; }
+.progress-header>p,.progress-header>span { color:var(--focus-muted); font-size:12px; }
+.progress-headline { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0 8px; }
+.progress-headline>div { background:rgba(255,255,255,.82); padding:13px; border-radius:14px; border:1px solid var(--border); }
+.progress-headline strong { display:block; font:800 27px/1 var(--font-head); }
+.progress-headline span,.progress-habit small { display:block; margin-top:4px; color:var(--focus-muted); font-size:11px; }
+#page-progress section { margin:22px 0; }
+#page-progress h2 { font:700 17px var(--font-head); margin-bottom:10px; }
+.progress-patterns { display:grid; gap:10px; }
+.progress-patterns article { padding:14px; border-left:4px solid var(--coral); background:var(--card); border-radius:4px 13px 13px 4px; box-shadow:var(--shadow); }
+.progress-patterns h3 { font-size:14px; line-height:1.4; margin:0; }
+.progress-patterns p,.progress-quality { color:var(--focus-muted); font-size:11px; margin:5px 0 0; }
+.progress-habits { display:grid; gap:9px; }.progress-habit { background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+.progress-habit summary { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px; cursor:pointer; min-height:54px; }
+.progress-habit summary:focus-visible,.progress-all-history summary:focus-visible { outline:3px solid var(--coral); outline-offset:-3px; }
+.progress-habit-metric { text-align:right; font-weight:800; white-space:nowrap; }.progress-anchor { font-size:9px; font-weight:800; color:#755018; background:#fff0c9; border:1px solid #dfbd72; padding:2px 5px; border-radius:9px; }
+.progress-habit-detail { padding:0 14px 14px; border-top:1px solid var(--border); }.progress-health { line-height:1.5; }.progress-recovery { padding:9px; background:#e9f6ef; color:#245d3d; border-radius:9px; font-size:12px; font-weight:700; }
+.progress-habit-detail dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }.progress-habit-detail dl div { padding:8px; background:var(--bg); border-radius:8px; }.progress-habit-detail dt { color:var(--focus-muted); font-size:10px; }.progress-habit-detail dd { margin:2px 0 0; font-weight:700; }
+.progress-history-list { list-style:none; padding:0; margin:8px 0; }.progress-history-list li { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:7px 0; border-bottom:1px solid var(--border); font-size:11px; }.progress-corrected { color:#744d85; font-size:9px; text-transform:uppercase; }
+.progress-sprint { padding:15px; background:var(--card); border:1px solid var(--border); border-radius:15px; }.progress-sprint>div { display:flex; gap:12px; font-weight:700; }.progress-sprint ul { display:flex; flex-wrap:wrap; gap:6px; list-style:none; padding:0; }.progress-sprint li { background:var(--bg); padding:5px 8px; border-radius:8px; font-size:11px; }
+.progress-pillars { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; list-style:none; padding:0; }.progress-pillars li { display:flex; justify-content:space-between; padding:10px; background:var(--card); border:1px solid var(--border); border-radius:10px; font-size:11px; text-transform:capitalize; }
+.progress-all-history { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px; margin:7px 0; }.progress-empty { color:var(--focus-muted); padding:16px; text-align:center; }
+.theme-dark #page-progress { color:var(--card-text); }.theme-dark .progress-header { background:linear-gradient(135deg,#332d38,#293632); }.theme-dark .progress-headline>div,.theme-dark .progress-patterns article,.theme-dark .progress-habit,.theme-dark .progress-sprint,.theme-dark .progress-pillars li,.theme-dark .progress-all-history { background:var(--card); }.theme-dark .progress-recovery { background:#203f32; color:#b9efd1; }.theme-dark .progress-anchor { color:#ffe4a3; background:#4c4028; border-color:#8f7745; }
+.v2-checkin-header { margin-bottom:16px; }.v2-checkin-header h1 { font:800 26px var(--font-head); margin:2px 0 0; }.v2-checkin-logging-title { font:700 17px var(--font-head); margin:22px 0 10px; }#v2CheckinTop>section,#v2CheckinCompleted>section { margin:0 0 22px; }#v2CheckinTop>section>h2,#v2CheckinCompleted h2 { font:700 17px var(--font-head); margin-bottom:10px; }
+.v2-test-enabled #ci-save-buttons .legacy-close-day-action { display:none; }.v2-close-day-route { margin-top:14px; padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--card); }.v2-close-day-route button { min-height:44px; margin-top:7px; border:1px solid #235f8f; border-radius:9px; background:transparent; color:#235f8f; font:700 11px var(--font-head); cursor:pointer; }.v2-close-day-route button:focus-visible { outline:3px solid #235f8f; outline-offset:2px; }
+#weeklyMeetingEntry { margin:20px 0; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--card); }
+#weeklyMeetingEntry button,#page-weekly-coach button { min-height:44px; margin-top:10px; }
+#page-weekly-coach { max-width:680px; margin:0 auto; color:var(--dark); }
+#page-weekly-coach header,#page-weekly-coach section { padding:20px; margin-bottom:14px; border-radius:16px; background:var(--card); border:1px solid var(--border); }
+.meeting-kicker,.meeting-step { color:var(--sage-dark); font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+.meeting-opening { font-size:18px; line-height:1.5; }.meeting-metrics { display:flex; gap:12px; }.meeting-metrics div { flex:1; padding:12px; background:var(--soft-gray); border-radius:12px; }.meeting-metrics dt { font-size:12px; }.meeting-metrics dd { margin:3px 0 0; font-size:24px; font-weight:800; }
+#weeklyContextForm { display:grid; gap:10px; }#weeklyContextForm select,#weeklyContextForm textarea { width:100%; }.meeting-privacy { color:var(--gray); font-size:12px; }.meeting-change { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }.meeting-change div { padding:14px; background:var(--soft-gray); border-radius:12px; }.meeting-change span,.meeting-change strong { display:block; }.text-button { background:transparent!important; color:#5b5260!important; box-shadow:none!important; text-decoration:underline; }
+.theme-dark #page-weekly-coach { color:var(--card-text); }.theme-dark #page-weekly-coach header,.theme-dark #page-weekly-coach section,.theme-dark #weeklyMeetingEntry { background:var(--card); }.theme-dark .meeting-metrics div,.theme-dark .meeting-change div { background:#2e3034; }
+#page-setup { max-width:680px; margin:0 auto; color:var(--dark); }.setup-header,#setupInterviewForm>fieldset,#setupInterviewForm>section { padding:20px; margin-bottom:14px; border-radius:16px; background:var(--card); border:1px solid var(--border); }.setup-header p { color:var(--sage-dark); font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }.setup-header h1 { font:800 26px var(--font-head); margin:5px 0 15px; }.setup-progress { height:6px; overflow:hidden; border-radius:99px; background:var(--soft-gray); }.setup-progress span { display:block; height:100%; background:var(--sage-dark); }.setup-help { margin:0 0 15px; color:var(--gray); line-height:1.55; }.setup-options { display:grid; gap:9px; }.setup-options label { display:flex; gap:11px; align-items:flex-start; min-height:52px; padding:11px; border:1px solid var(--border); border-radius:11px; cursor:pointer; }.setup-options input { width:20px; height:20px; margin:1px 0 0; flex:none; }.setup-options span,.setup-options small { display:block; }.setup-options small { margin-top:3px; color:var(--gray); line-height:1.4; }.setup-options.compact { grid-template-columns:1fr 1fr; }.setup-time-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }.setup-time-grid label,.setup-nested label { display:block; }.setup-time-grid input,#setupInterviewForm select,#setupHardestTime { width:100%; margin:6px 0 13px; }.setup-nested { margin:8px 0 15px; padding:13px; border:1px solid var(--border); border-radius:11px; }.setup-nested label { margin:9px 0; }.setup-actions { display:flex; flex-wrap:wrap; gap:9px; justify-content:flex-end; }.setup-actions button { min-height:44px; margin:0; }.setup-review { list-style:none; padding:0; }.setup-review li { display:flex; justify-content:space-between; gap:16px; padding:11px 0; border-bottom:1px solid var(--border); }.setup-review span { text-align:right; color:var(--gray); }.setup-boundary { margin-top:16px; padding:13px; border-radius:11px; background:var(--soft-gray); line-height:1.5; }.setup-status { min-height:20px; margin:10px 4px; color:var(--sage-dark); font-weight:700; }.setup-error { color:#a52a2a; }.theme-dark #page-setup { color:var(--card-text); }.theme-dark .setup-header,.theme-dark #setupInterviewForm>fieldset,.theme-dark #setupInterviewForm>section { background:var(--card); }
+@media(max-width:520px){.setup-options.compact,.setup-time-grid{grid-template-columns:1fr}.setup-review li{display:block}.setup-review span{display:block;text-align:left;margin-top:4px}.setup-actions{justify-content:stretch}.setup-actions button{flex:1}}
+.proposal-blocked,.proposal-ready { padding:16px; margin-bottom:14px; border-radius:14px; }.proposal-blocked { border:1px solid #d19a71; background:#fff7ed; }.proposal-ready { border:1px solid #78a88f; background:#effaf3; }.proposal-blocked ul { padding-left:20px; }.proposal-resolutions>label { display:block; margin:11px 0; }.proposal-resolutions>label input { width:100%; margin-top:6px; }.proposal-sprint { display:flex; justify-content:space-between; gap:14px; padding:13px; border-radius:11px; background:var(--soft-gray); }.proposal-sprint span { text-align:right; }.proposal-habits article { margin-top:10px; padding:13px; border:1px solid var(--border); border-radius:11px; }.proposal-habits h3 { margin:0 0 8px; }.proposal-habits dl { margin:0; }.proposal-habits dl div { margin-top:7px; }.proposal-habits dt { font-weight:700; }.proposal-habits dd { margin:2px 0 0; overflow-wrap:anywhere; }.proposal-habits code { white-space:normal; }#setupInterviewForm pre { max-height:360px; overflow:auto; padding:12px; background:#202124; color:#f5f5f5; border-radius:10px; font-size:11px; }.theme-dark .proposal-blocked { color:#ffe5c4; background:#4a3526; }.theme-dark .proposal-ready { color:#d6f5e1; background:#234033; }
+@media(max-width:520px){.proposal-sprint{display:block}.proposal-sprint span{display:block;text-align:left;margin-top:5px}}
 </style>
 </head>
 <body>
@@ -406,6 +490,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
           <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="4"/><circle cx="10" cy="10" r="1" fill="currentColor"/></svg>
           Goals
         </button>
+        <button class="nav-menu-item" id="setupMenuItem" onclick="setupInterviewController.open(); closeNavMenu();" hidden>Plan setup</button>
       </div>
       <div>
         <div class="nav-day" id="navDay"></div>
@@ -414,9 +499,11 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
     </div>
   </div>
   <div class="nav-tabs">
-    <button class="nav-tab active" onclick="showPage('today',this)">Today</button>
-    <button class="nav-tab" onclick="showPage('checkin',this)">Check-In</button>
-    <button class="nav-tab" onclick="showPage('weight',this)">Weight</button>
+    <button class="nav-tab active" id="todayNavTab" onclick="showPage('today',this,{userInitiated:true})">Today</button>
+    <button class="nav-tab" id="checkinNavTab" onclick="showPage('checkin',this,{userInitiated:true})">Check-In</button>
+    <button class="nav-tab" id="weightNavTab" onclick="showPage('weight',this,{userInitiated:true})">Weight</button>
+    <button class="nav-tab" id="focusNavTab" onclick="showPage('focus',this,{userInitiated:true})" hidden>Focus</button>
+    <button class="nav-tab" id="progressNavTab" onclick="showPage('progress',this,{userInitiated:true})" hidden>Progress</button>
   </div>
 </div>
 <div class="nav-menu-backdrop" id="navMenuBackdrop" onclick="closeNavMenu()"></div>
@@ -512,8 +599,34 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
 
 </div>
 
+<!-- FOCUS PAGE — read-only and reachable only for explicit v2 test users -->
+<main class="page" id="page-focus" aria-label="Focus daily plan">
+  <h1 class="sr-only">Focus</h1>
+  <div id="focusActionStatus" class="sr-only" role="status" aria-live="polite"></div>
+  <div id="focusContent"><div class="focus-empty" role="status">Loading Focus…</div></div>
+</main>
+
+<!-- V2 PROGRESS PAGE — exact test flag only -->
+<main class="page" id="page-progress" aria-label="Progress interpretation">
+  <div id="progressStatus" class="sr-only" role="status" aria-live="polite"></div>
+  <div id="progressContent"><div class="progress-empty" role="status">Loading Progress…</div></div>
+  <aside id="weeklyMeetingEntry" hidden aria-labelledby="weeklyMeetingTitle"><h2 id="weeklyMeetingTitle">Weekly Coach Meeting</h2><span>A completed-week meeting is ready.</span><button type="button" onclick="weeklyCoachController.open()">Start meeting</button></aside>
+</main>
+
+<main class="page" id="page-weekly-coach" aria-label="Weekly Coach Meeting">
+  <div id="weeklyCoachStatus" class="sr-only" role="status" aria-live="polite"></div>
+  <div id="weeklyCoachContent"><div role="status">Loading weekly meeting…</div></div>
+</main>
+
+<main class="page" id="page-setup" aria-label="Plan setup interview">
+  <div id="setupContent"></div>
+  <div id="setupStatus" class="setup-status" role="status" aria-live="polite"></div>
+</main>
+
 <!-- CHECK-IN PAGE -->
 <div class="page" id="page-checkin">
+  <div id="v2CheckinTop" hidden></div>
+  <div id="legacyCheckinContent">
   <div class="input-card">
     <h3><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.2" width="14" height="12.6" rx="1.5"/><path d="M3 8.2h14M7 2.2v4M13 2.2v4"/></svg> Which day is this for?</h3>
     <input type="date" id="ci-date" onchange="loadCheckinForm(this.value)" />
@@ -655,6 +768,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
   </div>
 
   <div id="ci-save-buttons"></div>
+  </div>
+  <div id="v2CheckinCompleted" hidden></div>
 
 </div>
 
@@ -927,8 +1042,36 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-functions-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js"></script>
 <script src="./firebase-config.js"></script>
+<script src="./firebase-environment.js"></script>
+<script src="./js/legacy-core.js"></script>
+<script src="./js/v2/shared-engine.js"></script>
+<script src="./js/v2/progress.js"></script>
+<script src="./js/v2/weekly-coach.js"></script>
+<script src="./js/v2/habit-rules.js"></script>
+<script src="./js/v2/opportunities.js"></script>
+<script src="./js/v2/consistency.js"></script>
+<script src="./js/v2/day-summary.js"></script>
+<script src="./js/v2/routines.js"></script>
+<script src="./js/v2/materializer.js"></script>
+<script src="./js/v2/legacy-adapter.js"></script>
+<script src="./js/v2/focus-view-model.js"></script>
+<script src="./js/v2/focus-live-store.js"></script>
+<script src="./js/v2/reschedule-slots.js"></script>
+<script src="./js/v2/focus-diagnostics.js"></script>
+<script src="./js/v2/focus-backend.js"></script>
+<script src="./js/v2/focus-sheets.js"></script>
+<script src="./js/v2/focus-actions.js"></script>
+<script src="./js/v2/focus-ui.js"></script>
+<script src="./js/v2/navigation.js"></script>
+<script src="./js/v2/progress-cache.js"></script>
+<script src="./js/v2/progress-repository.js"></script>
+<script src="./js/v2/progress-ui.js"></script>
+<script src="./js/v2/weekly-coach-ui.js"></script>
+<script src="./js/v2/proposed-plan.js"></script>
+<script src="./js/v2/setup-interview.js"></script>
 <script>
 // ── ICON SYSTEM ──────────────────────────────────────────────────────────────
 // Small stroke-based SVG glyphs used in place of raw emoji throughout the app.
@@ -967,17 +1110,29 @@ function svgIcon(key, size) {
 }
 
 // ── FIREBASE INIT ───────────────────────────────────────────────────────────
-firebase.initializeApp(firebaseConfig);
+const firebaseEnvironment = resolveFirebaseEnvironment({hostname:location.hostname,search:location.search});
+const emulatorMode = firebaseEnvironment.name === 'emulator';
+firebase.initializeApp(firebaseEnvironment.config);
 const auth = firebase.auth();
 const db = firebase.firestore();
+const cloudFunctions = firebase.app().functions('us-central1');
+if (emulatorMode) {
+  auth.useEmulator('http://127.0.0.1:9099', {disableWarnings:true});
+  db.useEmulator('127.0.0.1', 8080);
+  cloudFunctions.useEmulator('127.0.0.1', 5001);
+  const badge=document.createElement('div');badge.id='emulator-mode-badge';badge.textContent='LOCAL EMULATOR — TEST DATA';badge.setAttribute('role','status');badge.style.cssText='position:fixed;z-index:99999;right:8px;bottom:8px;background:#4b2354;color:white;padding:6px 9px;border-radius:6px;font:700 10px sans-serif';document.body.appendChild(badge);
+}
+if (firebaseEnvironment.name === 'staging') {
+  const badge=document.createElement('div');badge.id='staging-mode-badge';badge.textContent='STAGING';badge.setAttribute('role','status');badge.style.cssText='position:fixed;z-index:99999;right:8px;bottom:8px;background:#9a3412;color:white;padding:6px 9px;border-radius:6px;font:700 10px sans-serif;letter-spacing:.08em';document.body.appendChild(badge);
+}
 let messaging = null;
-try { messaging = firebase.messaging.isSupported() ? firebase.messaging() : null; } catch (e) { messaging = null; }
+try { messaging = !emulatorMode && firebaseEnvironment.vapidKey && firebase.messaging.isSupported() ? firebase.messaging() : null; } catch (e) { messaging = null; }
 
-db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+if (!emulatorMode) db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 
 let swRegistration = null;
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').then((reg) => { swRegistration = reg; }).catch(() => {});
+  navigator.serviceWorker.register(emulatorMode ? './sw.js?emulator=1' : './sw.js').then((reg) => { swRegistration = reg; }).catch(() => {});
 }
 
 // ── STATE ────────────────────────────────────────────────────────────────
@@ -995,6 +1150,13 @@ let currentCravingType = 'alcohol';
 let settingsLoaded = false;
 let checkinsLoaded = false;
 let scoreBreakdownExpanded = false;
+let timezoneRefreshTimer = null;
+let timezoneRefreshInFlight = false;
+let focusController = null;
+let progressController = null;
+let weeklyCoachController = null;
+let setupInterviewController = null;
+let v2Navigation = null;
 
 function defaultSettings(){
   return {
@@ -1022,6 +1184,47 @@ function defaultSettings(){
   };
 }
 
+v2Navigation = CoachV2Navigation.create({
+  document,
+  activePage: () => (document.querySelector('.page.active')?.id || 'page-today').replace('page-',''),
+  show: (id, tab, meta) => showPage(id, tab, meta)
+});
+focusController = CoachFocusUI.create({
+  db,
+  functions: cloudFunctions,
+  getLegacyInput: () => ({ settings, checkins }),
+  showLegacyToday: () => showPage('today', document.getElementById('todayNavTab')),
+  showFocusCloseout: () => {
+    showPage('focus', document.getElementById('focusNavTab'));
+    requestAnimationFrame(() => document.querySelector('#focusContent [data-focus-action="close"]')?.focus());
+  },
+  onFlagChange: (enabled) => v2Navigation.apply(enabled ? {habitEngineV2:true,migrationState:'test'} : null)
+});
+progressController = CoachProgressUI.create({
+  db,
+  localDate: () => {
+    const requested = new URLSearchParams(location.search).get('progressDate');
+    return emulatorMode && /^\d{4}-\d{2}-\d{2}$/.test(requested||'') ? requested : todayStr();
+  },
+  showLegacy: () => showPage('today', document.getElementById('todayNavTab')),
+  onModel: (model, derived) => weeklyCoachController && weeklyCoachController.setEvidence(model, derived)
+});
+weeklyCoachController = CoachWeeklyCoachUI.create({
+  db,
+  functions: cloudFunctions,
+  showMeeting: () => showPage('weekly-coach'),
+  showProgress: () => showPage('progress', document.getElementById('progressNavTab'))
+});
+setupInterviewController = CoachSetupInterview.create({
+  db,
+  proposalContext: () => ({
+    localDate: todayStr(),
+    timezone: settings.activeTimezoneOverride || settings.detectedTimezone || settings.notifTimezone || settings.homeTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone
+  }),
+  showSetup: () => showPage('setup'),
+  showFallback: () => showPage('today', document.getElementById('todayNavTab'))
+});
+
 // Merges settings.activeGoals over sane defaults so older accounts (created
 // before goals became per-sprint configurable) behave exactly as before —
 // everything on, mobility daily.
@@ -1035,13 +1238,34 @@ function activeGoals(){
 // Reads the phone's current IANA timezone and syncs it to Firestore if it's
 // changed — this is what makes notification times "just follow you" when
 // traveling, with no manual switch to remember.
-function syncTimezone(){
+async function syncTimezone(){
+  if(timezoneRefreshInFlight || !uid || !settingsLoaded) return;
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if(tz && uid && settings.notifTimezone !== tz){
-      db.collection('users').doc(uid).collection('meta').doc('settings').set({ notifTimezone: tz }, { merge: true }).catch(() => {});
+      timezoneRefreshInFlight = true;
+      await db.collection('users').doc(uid).collection('meta').doc('settings').set({
+        notifTimezone: tz,
+        notifTimezoneUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        notifTimezoneSource: 'device'
+      }, { merge: true });
     }
-  } catch(e) { /* Intl not available — notifications fall back to server default tz */ }
+  } catch(e) {
+    console.warn('Timezone sync failed; it will retry on the next app resume.', e);
+  } finally {
+    timezoneRefreshInFlight = false;
+  }
+}
+
+function startTimezoneRefreshLifecycle(){
+  stopTimezoneRefreshLifecycle();
+  timezoneRefreshTimer = setInterval(() => { if(uid && settingsLoaded && !document.hidden) syncTimezone(); }, 60 * 60 * 1000);
+  if(settingsLoaded) syncTimezone();
+}
+
+function stopTimezoneRefreshLifecycle(){
+  if(timezoneRefreshTimer) clearInterval(timezoneRefreshTimer);
+  timezoneRefreshTimer = null;
 }
 
 const MINDFUL_PRESETS = {
@@ -1056,12 +1280,8 @@ function mindfulOptions(){
   return opts;
 }
 
-function todayStr(d){
-  d = d || new Date();
-  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
-  return `${y}-${m}-${day}`;
-}
-function parseDateStr(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+function todayStr(d){ return CoachLegacyCore.todayStr(d); }
+function parseDateStr(s){ return CoachLegacyCore.parseDateStr(s); }
 function firstName(){ return settings.firstName || 'there'; }
 function foodAppName(){ return (settings.foodApp === 'other' ? settings.foodAppOther : settings.foodApp) || 'MyFitnessPal'; }
 function workoutAppName(){ return (settings.workoutApp === 'other' ? settings.workoutAppOther : settings.workoutApp) || 'Caliber'; }
@@ -1109,6 +1329,13 @@ function cleanupSubscriptions(){
   unsubCheckins = unsubWeights = unsubSettings = unsubMeasurements = null;
   checkins = {}; weights = []; measurements = []; settings = defaultSettings();
   settingsLoaded = false; checkinsLoaded = false;
+  notifScheduleInitialized = false;
+  stopTimezoneRefreshLifecycle();
+  if(focusController) focusController.stop();
+  if(progressController) progressController.stop();
+  if(weeklyCoachController) weeklyCoachController.stop();
+  if(setupInterviewController) setupInterviewController.stop();
+  if(v2Navigation) v2Navigation.reset();
 }
 
 auth.onAuthStateChanged((user) => {
@@ -1119,7 +1346,12 @@ auth.onAuthStateChanged((user) => {
     authErr('');
     currentCheckinDate = todayStr();
     subscribeData();
+    if(focusController) focusController.start(user.uid);
+    if(progressController) progressController.start(user.uid);
+    if(weeklyCoachController) weeklyCoachController.start(user.uid);
+    if(setupInterviewController) setupInterviewController.start(user.uid);
     initNotifications();
+    startTimezoneRefreshLifecycle();
   } else {
     uid = null;
     cleanupSubscriptions();
@@ -1168,6 +1400,10 @@ function subscribeData(){
     renderAll();
   }, (err) => console.error('measurements sync error', err));
 }
+
+document.addEventListener('visibilitychange', () => { if(uid && settingsLoaded && !document.hidden) syncTimezone(); });
+window.addEventListener('pageshow', () => { if(uid && settingsLoaded) syncTimezone(); });
+window.addEventListener('focus', () => { if(uid && settingsLoaded) syncTimezone(); });
 
 function markSynced(ok){
   const dot = document.getElementById('syncDot');
@@ -1224,11 +1460,12 @@ async function registerToken(){
   if(!messaging) return;
   try {
     const token = await messaging.getToken({
-      vapidKey: VAPID_KEY,
+      vapidKey: firebaseEnvironment.vapidKey,
       serviceWorkerRegistration: swRegistration || undefined
     });
     if(token && uid){
       const tokensRef = db.collection('users').doc(uid).collection('tokens');
+      const installationId = getInstallationId();
       // A device can get reassigned a new FCM token any time the service
       // worker updates (which happens whenever the app gets a new version).
       // Without cleanup, old + new tokens both stay valid and both receive
@@ -1240,16 +1477,31 @@ async function registerToken(){
       const stale = existing.docs.filter((d) => d.id !== token);
       await Promise.all(stale.map((d) => d.ref.delete()));
       await tokensRef.doc(token).set({
+        token,
+        installationId,
+        schemaVersion: 2,
         createdAt: Date.now(),
+        lastSeenAt: Date.now(),
+        platform: isIOS() ? 'ios-web' : 'web',
         ua: navigator.userAgent
       });
     }
   } catch(e){ console.error('FCM token error', e); }
 }
 
+function getInstallationId(){
+  const key = 'coach-installation-id';
+  let id = localStorage.getItem(key);
+  if(!id){
+    id = (self.crypto && self.crypto.randomUUID) ? self.crypto.randomUUID() : `web-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    localStorage.setItem(key, id);
+  }
+  return id;
+}
+
 if(messaging){
   messaging.onMessage((payload) => {
-    const n = payload.notification || {};
+    const n = CoachLegacyCore.getPushContent(payload);
     if(n.title) alert(`${n.title}\n\n${n.body || ''}`);
   });
 }
@@ -1390,94 +1642,20 @@ const GOAL_WEIGHTS = { mobility: 1.5, alcohol: 2, sugar: 1, workout: 2, steps: 1
 // Returns not just what you earned (details) but exactly what cost you
 // points (missed) — Angela asked to actually see what kept a day off a 10.
 function calcScore(data, dateStr){
-  if(!data) return { score:0, details:[], missed:[] };
-  const ag = activeGoals();
-  const activeKeys = Object.keys(GOAL_WEIGHTS).filter((k) => ag[k]);
-  const totalW = activeKeys.reduce((s,k) => s + GOAL_WEIGHTS[k], 0) || 1;
-  const scale = 10 / totalW;
-  const wt = (k) => GOAL_WEIGHTS[k] * scale;
-
-  let pts = 0;
-  const details = [];
-  const missed = [];
-
-  if(ag.mobility){
-    const w = wt('mobility');
-    const perWeek = Math.min(7, Math.max(1, parseInt(ag.mobilityPerWeek) || 7));
-    if(data.mobility === 'yes'){ pts+=w; details.push('Mobility ✅'); }
-    else if(data.mobility === 'partial'){ pts+=w*0.5; missed.push(`Mobility: only partial (−${(w*0.5).toFixed(2)})`); }
-    else if(perWeek < 7){
-      // Frequency-based goal (e.g. 5x/week): missing a day is only a cost
-      // once you've used up your allowed "off" days for the week — exactly
-      // how workout rest-day allowance already works below.
-      const allowedMisses = 7 - perWeek;
-      const missesThisWeek = countGoalDaysInWeekUpTo(dateStr || todayStr(), (c) => c.mobility !== 'yes' && c.mobility !== 'partial');
-      if(missesThisWeek <= allowedMisses){ pts+=w; details.push(`Mobility — within your ${perWeek}x/week plan ✅`); }
-      else { missed.push(`Mobility: not logged, over your ${perWeek}x/week plan (−${w.toFixed(2)})`); }
-    } else { missed.push(`Mobility: not logged (−${w.toFixed(2)})`); }
-  }
-
-  if(ag.alcohol){
-    const w = wt('alcohol');
-    if(data.alcohol === 'no'){ pts+=w; details.push('No alcohol ✅'); }
-    else if(data.alcohol === 'yes'){ details.push('Had alcohol ❌'); missed.push(`Alcohol: had a drink (−${w.toFixed(2)})`); }
-    else { missed.push(`Alcohol: not logged (−${w.toFixed(2)})`); }
-  }
-
-  if(ag.sugar){
-    const w = wt('sugar');
-    if(data.sugar === 'no'){ pts+=w; details.push('No sugar ✅'); }
-    else if(data.sugar === 'yes'){ missed.push(`Sugar: had some (−${w.toFixed(2)})`); }
-    else { missed.push(`Sugar: not logged (−${w.toFixed(2)})`); }
-  }
-
-  if(ag.workout){
-    const w = wt('workout');
-    if(data.workout === 'full'){ pts+=w; details.push('Full workout ✅'); }
-    else if(data.workout === 'partial'){ pts+=w*0.5; missed.push(`Workout: partial session (−${(w*0.5).toFixed(2)})`); }
-    else if(data.workout === 'rest'){
-      const restAllowance = Math.max(0, 7 - (parseInt(settings.workoutDaysPerWeek)||4));
-      const restCount = dateStr ? countRestDaysInWeekUpTo(dateStr) : 1;
-      if(restCount <= restAllowance){ pts+=w; details.push('Planned rest day ✅'); }
-      else { pts+=w*0.25; missed.push(`Workout: rest day beyond your planned days off (−${(w*0.75).toFixed(2)})`); }
-    } else { missed.push(`Workout: not logged (−${w.toFixed(2)})`); }
-  }
-
-  if(ag.steps){
-    const w = wt('steps');
-    const steps = parseInt(data.stepsFinal) || 0;
-    const goal = stepGoal();
-    if(steps >= goal){ pts+=w; details.push('Step goal ✅'); }
-    else if(steps >= goal*0.75){ pts+=w*0.5; missed.push(`Steps: ${steps.toLocaleString()} logged, needed ${goal.toLocaleString()} (−${(w*0.5).toFixed(2)})`); }
-    else { missed.push(steps ? `Steps: only ${steps.toLocaleString()} logged, needed ${goal.toLocaleString()} (−${w.toFixed(2)})` : `Steps: not logged (−${w.toFixed(2)})`); }
-  }
-
-  if(ag.meals){
-    const w = wt('meals');
-    const per = w / 3;
-    let mealCount = 0;
-    if(data.breakfast === 'yes'){ pts+=per; mealCount++; } else missed.push(`Breakfast: not logged (−${per.toFixed(2)})`);
-    if(data.lunch === 'yes'){ pts+=per; mealCount++; } else missed.push(`Lunch: not logged (−${per.toFixed(2)})`);
-    if(data.dinner === 'yes'){ pts+=per; mealCount++; } else missed.push(`Dinner: not logged (−${per.toFixed(2)})`);
-    if(mealCount === 3){ details.push('All meals logged ✅'); }
-  }
-
-  if(ag.water){
-    const w = wt('water');
-    const water = parseInt(data.waterOz) || 0;
-    const wGoal = waterGoal();
-    if(water >= wGoal){ pts+=w; details.push('Water goal ✅'); }
-    else { missed.push(`Water: ${water}oz logged, needed ${wGoal}oz (−${w.toFixed(2)})`); }
-  }
-
-  return { score: Math.min(10, Math.round(pts*10)/10), details, missed };
+  const targetDate = dateStr || todayStr();
+  return CoachLegacyCore.calculateLegacyScore(data, {
+    activeGoals: activeGoals(),
+    goalWeights: GOAL_WEIGHTS,
+    workoutDaysPerWeek: settings.workoutDaysPerWeek,
+    stepGoal: stepGoal(),
+    waterGoal: waterGoal(),
+    mobilityMissesThisWeek: () => countGoalDaysInWeekUpTo(targetDate, (c) => c.mobility !== 'yes' && c.mobility !== 'partial'),
+    restDaysThisWeek: () => dateStr ? countRestDaysInWeekUpTo(dateStr) : 1,
+  });
 }
-
 // ── SCORE COMPARISONS (yesterday / personal best) ──────────────────────────
 function yesterdayStr(dateStr){
-  const d = parseDateStr(dateStr);
-  d.setDate(d.getDate() - 1);
-  return todayStr(d);
+  return CoachLegacyCore.yesterdayStr(dateStr);
 }
 function bestScoreExcluding(excludeDateStr){
   let best = null, bestDate = null;
@@ -1530,10 +1708,7 @@ function celebrate(){
 // looks like a failing grade. Deliberately separate from calcScore().
 const PROGRESS_KEY_GATE = { mobility:'mobility', water:'water', breakfast:'meals', lunch:'meals', workout:'workout', alcohol:'alcohol', sugar:'sugar', dinner:'meals' };
 function countProgress(data){
-  const ag = activeGoals();
-  const keys = Object.keys(PROGRESS_KEY_GATE).filter((k) => ag[PROGRESS_KEY_GATE[k]]);
-  const done = keys.filter((k) => data && data[k]).length;
-  return { done, total: keys.length || 1 };
+  return CoachLegacyCore.countProgress(data, activeGoals(), PROGRESS_KEY_GATE);
 }
 
 // ── RENDER ───────────────────────────────────────────────────────────────
@@ -1549,6 +1724,7 @@ function renderAll(){
   const macroPage = document.getElementById('page-macros');
   if(macroPage && macroPage.classList.contains('active')) renderMacros();
   renderGoals();
+  if(focusController) focusController.refreshLegacy();
   const gwInput = document.getElementById('goal-weight-input');
   if(gwInput && document.activeElement !== gwInput) gwInput.value = settings.goalWeight;
 }
@@ -1748,7 +1924,7 @@ function loadCheckinForm(dateStr){
     btnWrap.innerHTML = `
       <div class="save-btn-row">
         <button class="save-btn secondary" onclick="saveCheckin(false)">💾 Save Progress</button>
-        <button class="save-btn coral" onclick="saveCheckin(true)">✅ Close Out Day</button>
+        <button class="save-btn coral legacy-close-day-action" onclick="saveCheckin(true)">✅ Close Out Day</button>
       </div>
       <div class="progress-line">Save Progress any time through the day — no score shown until you Close Out.</div>`;
   } else {
@@ -2117,13 +2293,19 @@ function refreshNotifAddBtn(){
 
 function saveNotifSchedule(){
   const rows = Array.from(document.querySelectorAll('[data-notif-row]'));
-  const schedule = rows.map((row) => ({
+  const requested = rows.map((row) => ({
     time: row.querySelector('.notif-time').value || '07:00',
     type: row.querySelector('.notif-type').value,
   })).filter((s) => s.time);
-  if(schedule.length > 7){ alert('Max 7 reminders for now.'); return; }
+  const schedule = CoachLegacyCore.normalizeNotificationSchedule(requested, Object.keys(NOTIF_TYPE_LABELS), 7);
   db.collection('users').doc(uid).collection('meta').doc('settings').set({ notifSchedule: schedule }, { merge: true })
-    .then(() => alert(schedule.length ? `Notification schedule saved — ${schedule.length} reminder${schedule.length===1?'':'s'} set.` : 'Notification schedule cleared — no reminders will fire.'))
+    .then(() => {
+      notifScheduleInitialized = false;
+      renderNotifSchedule();
+      const duplicatesRemoved = requested.length - schedule.length;
+      const suffix = duplicatesRemoved ? ` ${duplicatesRemoved} duplicate reminder${duplicatesRemoved===1?' was':'s were'} removed.` : '';
+      alert((schedule.length ? `Notification schedule saved — ${schedule.length} reminder${schedule.length===1?'':'s'} set.` : 'Notification schedule cleared — no reminders will fire.') + suffix);
+    })
     .catch((e) => alert('Could not save: ' + e.message));
 }
 
@@ -2427,12 +2609,15 @@ function closeNavMenu(){
   document.getElementById('navMenu').classList.remove('open');
   document.getElementById('navMenuBackdrop').classList.remove('open');
 }
-function showPage(id, tabEl){
+function showPage(id, tabEl, options){
+  if(options&&options.userInitiated&&v2Navigation)v2Navigation.noteUserNavigation(id);
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
   if(tabEl) tabEl.classList.add('active');
   if(id==='today') renderToday();
+  if(id==='focus' && focusController) focusController.refresh().catch((e)=>console.error('Focus refresh failed', e));
+  if(id==='progress' && progressController) progressController.refresh();
   // Always land on today's own check-in when arriving via the tab — previously
   // this only reloaded if the date field was still blank, so if you'd backdated
   // an earlier day and tapped away, coming back to Check-In silently left you

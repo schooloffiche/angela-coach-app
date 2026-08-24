@@ -1,0 +1,13 @@
+'use strict';
+const admin=require('../functions/node_modules/firebase-admin');const Materializer=require('../docs/js/v2/materializer');const V2Firestore=require('../docs/js/v2/firestore');
+function arg(name){const i=process.argv.indexOf(`--${name}`);return i>=0?process.argv[i+1]:null;}
+async function docs(snapshot){const out=[];snapshot.forEach((d)=>out.push(Object.assign({id:d.id},d.data())));return out;}
+async function main(){
+  const uid=arg('uid'),today=arg('today'),write=process.argv.includes('--write');if(!uid||!/^\d{4}-\d{2}-\d{2}$/.test(today||''))throw new Error('Usage: node scripts/materialize-test-user.js --uid UID --today YYYY-MM-DD [--write]');
+  admin.initializeApp();const db=admin.firestore(),user=db.collection('users').doc(uid);const [flagSnap,settingsSnap,sprintsSnap,defsSnap,routinesSnap,stateSnap]=await Promise.all([user.collection('meta').doc('v2').get(),user.collection('meta').doc('settings').get(),user.collection('sprints').where('status','==','active').limit(1).get(),user.collection('habitDefinitions').get(),user.collection('routines').where('status','==','active').get(),user.collection('state').doc('current').get()]);
+  V2Firestore.assertTestFlag(flagSnap.exists?flagSnap.data():{},uid);if(sprintsSnap.empty)throw new Error('No active v2 Sprint found');const sprintDoc=sprintsSnap.docs[0],sprint=sprintDoc.data(),end=Materializer.dateAdd(today,7);
+  const [memberships,existing]=await Promise.all([docs(await sprintDoc.ref.collection('habits').get()),docs(await user.collection('opportunities').where('localDate','>=',today).where('localDate','<=',end).get())]);const definitions={};defsSnap.forEach((d)=>{definitions[d.id]=d.data();});const settings=settingsSnap.exists?settingsSnap.data():{};
+  const plan=Materializer.materialize({today,now:admin.firestore.Timestamp.now(),sprintId:sprintDoc.id,sprint,memberships,definitions,routines:await docs(routinesSnap),userState:stateSnap.exists?stateSnap.data():null,existingOpportunities:existing,homeTimezone:settings.homeTimezone||settings.notifTimezone||'UTC',currentTimezone:settings.activeTimezoneOverride||settings.detectedTimezone||settings.notifTimezone||settings.homeTimezone||'UTC'});
+  console.log(JSON.stringify({mode:write?'write':'dry-run',uid,horizon:plan.horizon,newOpportunityIds:plan.opportunities.map((o)=>o.opportunityId),signals:plan.signals},null,2));if(write){const result=await V2Firestore.repository(db,uid).persistMaterialization(plan);console.log(JSON.stringify(result,null,2));}
+}
+main().catch((error)=>{console.error(error.code||'materializer_error',error.message,error.details||'');process.exitCode=1;});

@@ -1,0 +1,7 @@
+(function(root,factory){const api=factory(typeof require==='function'?require('../../../shared/v2/engine'):root.CoachV2Shared);if(typeof module==='object'&&module.exports)module.exports=api;else root.CoachV2DaySummary=api;})(typeof self!=='undefined'?self:this,function(Shared){
+'use strict';
+function calculate(input){input=input||{};const state=input.state||'open',summary=Shared.daySummary(Object.assign({},input,{opportunities:(input.opportunities||[]).filter(o=>o.localDate===input.localDate),source:input.source||'v2-engine'}));summary.state=state;summary.closedAt=state==='closed'?(input.closedAt===undefined?Date.now():input.closedAt):null;delete summary.closeRequestId;return summary;}
+function close(existing,input){return existing&&existing.state==='closed'?Object.assign({},existing):calculate(Object.assign({},input,{state:'closed'}));}
+function revision(closed,reason,source,editedAt){if(!closed||closed.state!=='closed')throw new TypeError('only a closed day can be revised');return {schemaVersion:2,revisionId:`r${(closed.currentRevision||0)+1}`,priorScore:closed.score,priorBreakdown:closed.scoreBreakdown,priorConsistency:{earned:closed.consistencyEarned,possible:closed.consistencyPossible,anchorEarned:closed.anchorEarned,anchorPossible:closed.anchorPossible},editedAt:editedAt===undefined?Date.now():editedAt,reason:reason||'',source:source||'user',scoringVersion:closed.scoringVersion};}
+return {SCORING_VERSION:Shared.SCORING_VERSION,calculate,close,revision};
+});
