@@ -6,7 +6,8 @@ const root=path.resolve(__dirname,'..'),copies=[
   ['progress.js','docs/js/v2/progress.js'],
   ['progress.js','functions/generated/progress.js'],
   ['weekly-coach.js','docs/js/v2/weekly-coach.js'],
-  ['weekly-coach.js','functions/generated/weekly-coach.js']
+  ['weekly-coach.js','functions/generated/weekly-coach.js'],
+  ['../../docs/js/v2/proposed-plan.js','functions/generated/proposed-plan.js']
 ];
 for(const [source,target] of copies){
   const destination=path.join(root,target);

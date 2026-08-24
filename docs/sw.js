@@ -3,7 +3,7 @@
    and (2) Firebase Cloud Messaging background push notifications.
    Keeping both in ONE file avoids the two-service-workers-fighting-over-one-scope problem. */
 
-const CACHE_NAME = 'coach-angela-v23';
+const CACHE_NAME = 'coach-angela-v27';
 const APP_SHELL = [
   './',
   './index.html',
@@ -29,10 +29,13 @@ const APP_SHELL = [
   './js/v2/focus-sheets.js',
   './js/v2/focus-actions.js',
   './js/v2/focus-ui.js',
+  './js/v2/navigation.js',
   './js/v2/progress-cache.js',
   './js/v2/progress-repository.js',
   './js/v2/progress-ui.js',
   './js/v2/weekly-coach-ui.js',
+  './js/v2/setup-interview.js',
+  './js/v2/proposed-plan.js',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];

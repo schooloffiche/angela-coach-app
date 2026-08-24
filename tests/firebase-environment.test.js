@@ -11,6 +11,7 @@ const productionConfigSource = fs.readFileSync(path.join(root, 'docs', 'firebase
 const environmentSource = fs.readFileSync(path.join(root, 'docs', 'firebase-environment.js'), 'utf8');
 const pageSource = fs.readFileSync(path.join(root, 'docs', 'index.html'), 'utf8');
 const serviceWorkerSource = fs.readFileSync(path.join(root, 'docs', 'sw.js'), 'utf8');
+const firebaseRc = JSON.parse(fs.readFileSync(path.join(root, '.firebaserc'), 'utf8'));
 
 function loadEnvironment() {
   const context = vm.createContext({});
@@ -39,6 +40,11 @@ test('production remains the default Firebase project', () => {
     assert.equal(selected.name, 'production');
     assert.equal(selected.config.projectId, 'health-coach-2ab07');
   }
+});
+
+test('Firebase CLI aliases keep production default and make staging explicit', () => {
+  assert.equal(firebaseRc.projects.default, 'health-coach-2ab07');
+  assert.equal(firebaseRc.projects.staging, 'angela-coach-staging');
 });
 
 test('explicit staging Hosting names select only the staging project', () => {

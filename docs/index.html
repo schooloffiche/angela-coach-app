@@ -300,6 +300,7 @@ textarea { resize: none; height: 70px; }
 .nav-menu { display: none; position: absolute; top: 40px; right: 0; background: var(--white); border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); padding: 6px; min-width: 168px; z-index: 200; }
 .nav-menu.open { display: block; animation: coach-page-in 0.15s ease; }
 .nav-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; text-align: left; padding: 10px 12px; border-radius: 9px; font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--card-text); cursor: pointer; }
+.nav-menu-item[hidden] { display:none; }
 .nav-menu-item svg { flex-shrink: 0; color: var(--coral); }
 .nav-menu-item:active { background: var(--cream); }
 .nav-menu-backdrop { display: none; position: fixed; inset: 0; z-index: 150; }
@@ -428,6 +429,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
 .progress-all-history { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px; margin:7px 0; }.progress-empty { color:var(--focus-muted); padding:16px; text-align:center; }
 .theme-dark #page-progress { color:var(--card-text); }.theme-dark .progress-header { background:linear-gradient(135deg,#332d38,#293632); }.theme-dark .progress-headline>div,.theme-dark .progress-patterns article,.theme-dark .progress-habit,.theme-dark .progress-sprint,.theme-dark .progress-pillars li,.theme-dark .progress-all-history { background:var(--card); }.theme-dark .progress-recovery { background:#203f32; color:#b9efd1; }.theme-dark .progress-anchor { color:#ffe4a3; background:#4c4028; border-color:#8f7745; }
 .v2-checkin-header { margin-bottom:16px; }.v2-checkin-header h1 { font:800 26px var(--font-head); margin:2px 0 0; }.v2-checkin-logging-title { font:700 17px var(--font-head); margin:22px 0 10px; }#v2CheckinTop>section,#v2CheckinCompleted>section { margin:0 0 22px; }#v2CheckinTop>section>h2,#v2CheckinCompleted h2 { font:700 17px var(--font-head); margin-bottom:10px; }
+.v2-test-enabled #ci-save-buttons .legacy-close-day-action { display:none; }.v2-close-day-route { margin-top:14px; padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--card); }.v2-close-day-route button { min-height:44px; margin-top:7px; border:1px solid #235f8f; border-radius:9px; background:transparent; color:#235f8f; font:700 11px var(--font-head); cursor:pointer; }.v2-close-day-route button:focus-visible { outline:3px solid #235f8f; outline-offset:2px; }
 #weeklyMeetingEntry { margin:20px 0; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--card); }
 #weeklyMeetingEntry button,#page-weekly-coach button { min-height:44px; margin-top:10px; }
 #page-weekly-coach { max-width:680px; margin:0 auto; color:var(--dark); }
@@ -436,6 +438,10 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
 .meeting-opening { font-size:18px; line-height:1.5; }.meeting-metrics { display:flex; gap:12px; }.meeting-metrics div { flex:1; padding:12px; background:var(--soft-gray); border-radius:12px; }.meeting-metrics dt { font-size:12px; }.meeting-metrics dd { margin:3px 0 0; font-size:24px; font-weight:800; }
 #weeklyContextForm { display:grid; gap:10px; }#weeklyContextForm select,#weeklyContextForm textarea { width:100%; }.meeting-privacy { color:var(--gray); font-size:12px; }.meeting-change { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }.meeting-change div { padding:14px; background:var(--soft-gray); border-radius:12px; }.meeting-change span,.meeting-change strong { display:block; }.text-button { background:transparent!important; color:#5b5260!important; box-shadow:none!important; text-decoration:underline; }
 .theme-dark #page-weekly-coach { color:var(--card-text); }.theme-dark #page-weekly-coach header,.theme-dark #page-weekly-coach section,.theme-dark #weeklyMeetingEntry { background:var(--card); }.theme-dark .meeting-metrics div,.theme-dark .meeting-change div { background:#2e3034; }
+#page-setup { max-width:680px; margin:0 auto; color:var(--dark); }.setup-header,#setupInterviewForm>fieldset,#setupInterviewForm>section { padding:20px; margin-bottom:14px; border-radius:16px; background:var(--card); border:1px solid var(--border); }.setup-header p { color:var(--sage-dark); font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }.setup-header h1 { font:800 26px var(--font-head); margin:5px 0 15px; }.setup-progress { height:6px; overflow:hidden; border-radius:99px; background:var(--soft-gray); }.setup-progress span { display:block; height:100%; background:var(--sage-dark); }.setup-help { margin:0 0 15px; color:var(--gray); line-height:1.55; }.setup-options { display:grid; gap:9px; }.setup-options label { display:flex; gap:11px; align-items:flex-start; min-height:52px; padding:11px; border:1px solid var(--border); border-radius:11px; cursor:pointer; }.setup-options input { width:20px; height:20px; margin:1px 0 0; flex:none; }.setup-options span,.setup-options small { display:block; }.setup-options small { margin-top:3px; color:var(--gray); line-height:1.4; }.setup-options.compact { grid-template-columns:1fr 1fr; }.setup-time-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }.setup-time-grid label,.setup-nested label { display:block; }.setup-time-grid input,#setupInterviewForm select,#setupHardestTime { width:100%; margin:6px 0 13px; }.setup-nested { margin:8px 0 15px; padding:13px; border:1px solid var(--border); border-radius:11px; }.setup-nested label { margin:9px 0; }.setup-actions { display:flex; flex-wrap:wrap; gap:9px; justify-content:flex-end; }.setup-actions button { min-height:44px; margin:0; }.setup-review { list-style:none; padding:0; }.setup-review li { display:flex; justify-content:space-between; gap:16px; padding:11px 0; border-bottom:1px solid var(--border); }.setup-review span { text-align:right; color:var(--gray); }.setup-boundary { margin-top:16px; padding:13px; border-radius:11px; background:var(--soft-gray); line-height:1.5; }.setup-status { min-height:20px; margin:10px 4px; color:var(--sage-dark); font-weight:700; }.setup-error { color:#a52a2a; }.theme-dark #page-setup { color:var(--card-text); }.theme-dark .setup-header,.theme-dark #setupInterviewForm>fieldset,.theme-dark #setupInterviewForm>section { background:var(--card); }
+@media(max-width:520px){.setup-options.compact,.setup-time-grid{grid-template-columns:1fr}.setup-review li{display:block}.setup-review span{display:block;text-align:left;margin-top:4px}.setup-actions{justify-content:stretch}.setup-actions button{flex:1}}
+.proposal-blocked,.proposal-ready { padding:16px; margin-bottom:14px; border-radius:14px; }.proposal-blocked { border:1px solid #d19a71; background:#fff7ed; }.proposal-ready { border:1px solid #78a88f; background:#effaf3; }.proposal-blocked ul { padding-left:20px; }.proposal-resolutions>label { display:block; margin:11px 0; }.proposal-resolutions>label input { width:100%; margin-top:6px; }.proposal-sprint { display:flex; justify-content:space-between; gap:14px; padding:13px; border-radius:11px; background:var(--soft-gray); }.proposal-sprint span { text-align:right; }.proposal-habits article { margin-top:10px; padding:13px; border:1px solid var(--border); border-radius:11px; }.proposal-habits h3 { margin:0 0 8px; }.proposal-habits dl { margin:0; }.proposal-habits dl div { margin-top:7px; }.proposal-habits dt { font-weight:700; }.proposal-habits dd { margin:2px 0 0; overflow-wrap:anywhere; }.proposal-habits code { white-space:normal; }#setupInterviewForm pre { max-height:360px; overflow:auto; padding:12px; background:#202124; color:#f5f5f5; border-radius:10px; font-size:11px; }.theme-dark .proposal-blocked { color:#ffe5c4; background:#4a3526; }.theme-dark .proposal-ready { color:#d6f5e1; background:#234033; }
+@media(max-width:520px){.proposal-sprint{display:block}.proposal-sprint span{display:block;text-align:left;margin-top:5px}}
 </style>
 </head>
 <body>
@@ -484,6 +490,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
           <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="4"/><circle cx="10" cy="10" r="1" fill="currentColor"/></svg>
           Goals
         </button>
+        <button class="nav-menu-item" id="setupMenuItem" onclick="setupInterviewController.open(); closeNavMenu();" hidden>Plan setup</button>
       </div>
       <div>
         <div class="nav-day" id="navDay"></div>
@@ -609,6 +616,11 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
 <main class="page" id="page-weekly-coach" aria-label="Weekly Coach Meeting">
   <div id="weeklyCoachStatus" class="sr-only" role="status" aria-live="polite"></div>
   <div id="weeklyCoachContent"><div role="status">Loading weekly meeting…</div></div>
+</main>
+
+<main class="page" id="page-setup" aria-label="Plan setup interview">
+  <div id="setupContent"></div>
+  <div id="setupStatus" class="setup-status" role="status" aria-live="polite"></div>
 </main>
 
 <!-- CHECK-IN PAGE -->
@@ -1058,6 +1070,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px color-mix(in s
 <script src="./js/v2/progress-repository.js"></script>
 <script src="./js/v2/progress-ui.js"></script>
 <script src="./js/v2/weekly-coach-ui.js"></script>
+<script src="./js/v2/proposed-plan.js"></script>
+<script src="./js/v2/setup-interview.js"></script>
 <script>
 // ── ICON SYSTEM ──────────────────────────────────────────────────────────────
 // Small stroke-based SVG glyphs used in place of raw emoji throughout the app.
@@ -1141,6 +1155,7 @@ let timezoneRefreshInFlight = false;
 let focusController = null;
 let progressController = null;
 let weeklyCoachController = null;
+let setupInterviewController = null;
 let v2Navigation = null;
 
 function defaultSettings(){
@@ -1179,6 +1194,10 @@ focusController = CoachFocusUI.create({
   functions: cloudFunctions,
   getLegacyInput: () => ({ settings, checkins }),
   showLegacyToday: () => showPage('today', document.getElementById('todayNavTab')),
+  showFocusCloseout: () => {
+    showPage('focus', document.getElementById('focusNavTab'));
+    requestAnimationFrame(() => document.querySelector('#focusContent [data-focus-action="close"]')?.focus());
+  },
   onFlagChange: (enabled) => v2Navigation.apply(enabled ? {habitEngineV2:true,migrationState:'test'} : null)
 });
 progressController = CoachProgressUI.create({
@@ -1195,6 +1214,15 @@ weeklyCoachController = CoachWeeklyCoachUI.create({
   functions: cloudFunctions,
   showMeeting: () => showPage('weekly-coach'),
   showProgress: () => showPage('progress', document.getElementById('progressNavTab'))
+});
+setupInterviewController = CoachSetupInterview.create({
+  db,
+  proposalContext: () => ({
+    localDate: todayStr(),
+    timezone: settings.activeTimezoneOverride || settings.detectedTimezone || settings.notifTimezone || settings.homeTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone
+  }),
+  showSetup: () => showPage('setup'),
+  showFallback: () => showPage('today', document.getElementById('todayNavTab'))
 });
 
 // Merges settings.activeGoals over sane defaults so older accounts (created
@@ -1306,6 +1334,7 @@ function cleanupSubscriptions(){
   if(focusController) focusController.stop();
   if(progressController) progressController.stop();
   if(weeklyCoachController) weeklyCoachController.stop();
+  if(setupInterviewController) setupInterviewController.stop();
   if(v2Navigation) v2Navigation.reset();
 }
 
@@ -1320,6 +1349,7 @@ auth.onAuthStateChanged((user) => {
     if(focusController) focusController.start(user.uid);
     if(progressController) progressController.start(user.uid);
     if(weeklyCoachController) weeklyCoachController.start(user.uid);
+    if(setupInterviewController) setupInterviewController.start(user.uid);
     initNotifications();
     startTimezoneRefreshLifecycle();
   } else {
@@ -1894,7 +1924,7 @@ function loadCheckinForm(dateStr){
     btnWrap.innerHTML = `
       <div class="save-btn-row">
         <button class="save-btn secondary" onclick="saveCheckin(false)">💾 Save Progress</button>
-        <button class="save-btn coral" onclick="saveCheckin(true)">✅ Close Out Day</button>
+        <button class="save-btn coral legacy-close-day-action" onclick="saveCheckin(true)">✅ Close Out Day</button>
       </div>
       <div class="progress-line">Save Progress any time through the day — no score shown until you Close Out.</div>`;
   } else {

@@ -39,10 +39,38 @@ function callableAuth(request) {
   return request.auth && request.auth.uid ? request.auth.uid : null;
 }
 
+const STAGING_PROJECT = 'angela-coach-staging';
+const STAGING_PILOT_UID = 'uD0rC5MC6pdOqk2tv7JtKvJMq9s2';
+function stagingPilotAuth(request) {
+  const uid = callableAuth(request);
+  const projectId = process.env.GCLOUD_PROJECT || admin.app().options.projectId;
+  if (projectId !== STAGING_PROJECT) return { ok:false, code:'staging_project_required' };
+  if (uid !== STAGING_PILOT_UID) return { ok:false, code:'authorized_staging_user_required' };
+  return { ok:true, uid };
+}
+
 exports.v2MaterializeHorizon = onCall(async (request) => {
   const uid = callableAuth(request);
   if (!uid) return { ok: false, code: 'authentication_required' };
   return v2Backend.materialize(db, uid, request.data && request.data.localDate, new Date().toISOString());
+});
+
+exports.v2CreateSetupSprint = onCall(async (request) => {
+  const uid = callableAuth(request);
+  if (!uid) return { ok: false, code: 'authentication_required' };
+  return v2Backend.createSetupSprint(db, uid, request.data || {}, new Date().toISOString());
+});
+
+exports.v2CreateStagingSetupSprint = onCall(async (request) => {
+  const auth = stagingPilotAuth(request);
+  if (!auth.ok) return auth;
+  return v2Backend.createSetupSprint(db, auth.uid, request.data || {}, new Date().toISOString());
+});
+
+exports.v2EndStagingPilot = onCall(async (request) => {
+  const auth = stagingPilotAuth(request);
+  if (!auth.ok) return auth;
+  return v2Backend.endStagingPilot(db, auth.uid, request.data || {}, new Date().toISOString());
 });
 
 exports.v2CloseDay = onCall(async (request) => {

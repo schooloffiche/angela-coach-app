@@ -24,6 +24,19 @@ service cloud.firestore {
           && request.resource.data.migrationState in ['legacy','test'];
         allow delete: if false;
       }
+      match /setupDrafts/v2 {
+        allow read: if owns(uid);
+        allow create, update: if owns(uid) && schemaV2()
+          && unchanged('createdAt')
+          && request.resource.data.draftId == 'v2'
+          && request.resource.data.status in ['in_progress','ready_for_review']
+          && request.resource.data.currentStep in ['habits','strength','cardio','core_habits','routine','review']
+          && request.resource.data.answers is map
+          && request.resource.data.skipped is list
+          && validTimestamp(request.resource.data.createdAt)
+          && validTimestamp(request.resource.data.updatedAt);
+        allow delete: if false;
+      }
       match /checkins/{docId} { allow read, write: if owns(uid); }
       match /weights/{docId} { allow read, write: if owns(uid); }
       match /measurements/{docId} { allow read, write: if owns(uid); }
@@ -31,7 +44,7 @@ service cloud.firestore {
 
       match /habitDefinitions/{habitId} {
         allow read: if owns(uid);
-        allow create: if owns(uid) && schemaV2() && request.resource.data.habitId == habitId
+        allow create: if owns(uid) && !habitId.matches('^setup_.*') && schemaV2() && request.resource.data.habitId == habitId
           && request.resource.data.pillar in ['move','fuel','rest','mind']
           && request.resource.data.type in ['do','frequency','target','time','limit','avoid','routine']
           && request.resource.data.source in ['system','user']
@@ -48,13 +61,16 @@ service cloud.firestore {
 
       match /sprints/{sprintId} {
         allow read: if owns(uid);
-        allow create, update: if owns(uid) && schemaV2() && unchanged('schemaVersion')
+        allow create: if owns(uid) && !sprintId.matches('^setup-.*') && schemaV2() && unchanged('schemaVersion')
+          && request.resource.data.status in ['draft','active','paused','completed','cancelled']
+          && request.resource.data.startDate is string && request.resource.data.endDate is string;
+        allow update: if owns(uid) && schemaV2() && unchanged('schemaVersion')
           && request.resource.data.status in ['draft','active','paused','completed','cancelled']
           && request.resource.data.startDate is string && request.resource.data.endDate is string;
         allow delete: if false;
         match /habits/{membershipId} {
           allow read: if owns(uid);
-          allow create: if owns(uid) && schemaV2() && request.resource.data.membershipId == membershipId
+          allow create: if owns(uid) && !sprintId.matches('^setup-.*') && schemaV2() && request.resource.data.membershipId == membershipId
             && request.resource.data.pillarSnapshot in ['move','fuel','rest','mind']
             && request.resource.data.typeSnapshot in ['do','frequency','target','time','limit','avoid','routine'];
           allow update: if owns(uid) && schemaV2() && unchanged('schemaVersion') && unchanged('membershipId')
@@ -75,7 +91,8 @@ service cloud.firestore {
 
       match /opportunities/{opportunityId} {
         allow read: if owns(uid);
-        allow create: if owns(uid) && schemaV2() && request.resource.data.opportunityId == opportunityId
+        allow create: if owns(uid) && (!('source' in request.resource.data) || request.resource.data.source != 'setup-creation')
+          && schemaV2() && request.resource.data.opportunityId == opportunityId
           && request.resource.data.status in ['pending','done','partial','missed','intentional_skip','rescheduled','excused']
           && request.resource.data.localDate is string && request.resource.data.effectiveTimezone is string
           && dayAcceptsEvidence(uid, request.resource.data.localDate);
